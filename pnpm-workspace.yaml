@@ -38,5 +38,8 @@ minimumReleaseAge: 2880
 # vulnerable major. Drop each entry once its parents allow a fixed version.
 # - vite 5 (vitepress 1.6, docs only): dev server advisories, fixed in 6.4.4. vitepress 1.6
 #   builds with vite 6, which also brings a fixed esbuild. vitepress 2 uses vite 8.
+# - minimatch 10 (lerna via @npmcli/arborist, nx and npm-packlist's glob 13):
+#   GHSA-g3hv-75wg-m249, fixed in 11.0.1. 11 only drops Node 18.
 overrides:
   "vitepress>vite": ^6.4.6
+  "minimatch@>=7.0.0 <11.0.1": ^11.0.9
