@@ -43,6 +43,6 @@ minimumReleaseAge: 2880
 # - npm-packlist 11.3.0 (pinned by lerna 10.1.3): its glob 13 has GHSA-3g3m-2fjr-6pw4.
 #   11.3.2 uses the fixed glob 14.
 overrides:
-  "vitepress>vite": ^6.4.6
+  "vitepress>vite": ^8.0.0
   "minimatch@>=7.0.0 <11.0.1": ^11.0.9
   "npm-packlist@<11.3.2": ^11.3.2
