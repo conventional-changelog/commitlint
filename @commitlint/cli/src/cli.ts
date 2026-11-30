@@ -335,8 +335,13 @@ async function main(args: MainArgs): Promise<void> {
 	const format = await loadFormatter(loaded, flags);
 
 	// Git drops comment lines when it commits, so lint the message without them.
-	if (flags.edit && (await gitDropsCommentLines(flags.cwd))) {
-		opts.parserOpts.commentChar = await getGitCommentString(flags.cwd);
+	// When it keeps them, a commentChar from the parser preset must not drop any either.
+	if (flags.edit) {
+		if (await gitDropsCommentLines(flags.cwd)) {
+			opts.parserOpts.commentChar = await getGitCommentString(flags.cwd);
+		} else {
+			delete opts.parserOpts.commentChar;
+		}
 	}
 
 	const results = await Promise.all(messages.map((message) => lint(message, loaded.rules, opts)));
