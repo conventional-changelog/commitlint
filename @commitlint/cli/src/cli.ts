@@ -335,7 +335,7 @@ async function main(args: MainArgs): Promise<void> {
 	const format = await loadFormatter(loaded, flags);
 
 	// Git drops comment lines when it commits, so lint the message without them.
-	if (flags.edit) {
+	if (flags.edit && (await gitDropsCommentLines(flags.cwd))) {
 		opts.parserOpts.commentChar = await getGitCommentString(flags.cwd);
 	}
 
@@ -461,6 +461,20 @@ function normalizeFlags(flags: CliFlags): CliFlags {
 		...flags,
 		edit,
 	};
+}
+
+// Without an editor (git commit -m, -F, --no-edit) git keeps comment lines, unless
+// commit.cleanup is "strip". It runs its hooks with GIT_EDITOR=":" in that case.
+// A --cleanup option on the command line is not visible from a hook.
+async function gitDropsCommentLines(cwd: string): Promise<boolean> {
+	if (process.env.GIT_EDITOR !== ":") {
+		return true;
+	}
+
+	const output = await x("git", ["config", "--get", "commit.cleanup"], {
+		nodeOptions: { cwd },
+	});
+	return output.stdout.trim() === "strip";
 }
 
 // core.commentChar and core.commentString are aliases, so the last one set wins.
