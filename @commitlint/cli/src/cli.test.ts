@@ -637,6 +637,16 @@ test("it keeps body lines starting with # in edit mode when git opens no editor"
 	expect(result.exitCode).toBe(ExitCode.CommitlintDefault);
 });
 
+test("it keeps body lines starting with parserOpts.commentChar in edit mode when git opens no editor", async () => {
+	const cwd = await gitBootstrap("fixtures/comment-char");
+	await fs.writeFile(path.join(cwd, ".git", "COMMIT_EDITMSG"), "header: foo\n\n$body\n");
+
+	const result = cli(["--edit", ".git/COMMIT_EDITMSG"], { cwd, env: { GIT_EDITOR: ":" } })();
+	const output = await result;
+	expect(output.stdout.trim()).not.toContain("[body-empty]");
+	expect(result.exitCode).toBe(ExitCode.CommitlintDefault);
+});
+
 test("it drops comment lines in edit mode without an editor when commit.cleanup is strip", async () => {
 	const cwd = await gitBootstrap("fixtures/comment-char");
 	await x("git", ["config", "--local", "commit.cleanup", "strip"], {
