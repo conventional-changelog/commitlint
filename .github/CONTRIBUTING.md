@@ -48,7 +48,7 @@ To keep the code base of commitlint neat and tidy the following rules apply to e
 
 > Coding standards
 
-- `prettier` is king
+- `oxfmt` is king
 - Favor micro library over swiss army knives (rimraf, ncp vs. fs-extra)
 - Be awesome
 
