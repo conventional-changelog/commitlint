@@ -68,7 +68,16 @@ const resolveEsmPackage = (pkgDir: string, subpath: string): string | undefined 
 		return undefined;
 	}
 
+	const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+
 	if (subpath) {
+		const { exports } = manifest;
+		if (exports && typeof exports === "object" && `./${subpath}` in exports) {
+			const resolved = path.join(pkgDir, resolveExportsEntry({ exports: exports[`./${subpath}`] }));
+			if (fs.existsSync(resolved)) {
+				return resolved;
+			}
+		}
 		for (const suffix of pathSuffixes) {
 			const filename = path.join(pkgDir, subpath) + suffix;
 			if (fs.existsSync(filename)) {
@@ -78,7 +87,6 @@ const resolveEsmPackage = (pkgDir: string, subpath: string): string | undefined 
 		return undefined;
 	}
 
-	const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 	const resolved = path.join(pkgDir, resolveExportsEntry(manifest));
 	return fs.existsSync(resolved) ? resolved : undefined;
 };
