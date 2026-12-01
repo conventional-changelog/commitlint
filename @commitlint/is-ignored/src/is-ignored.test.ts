@@ -69,9 +69,7 @@ test("should return true for git's other default merge messages", () => {
 	expect(isIgnored("Merge branches 'a', 'b' and 'c'\n")).toBe(true);
 	expect(isIgnored("Merge commit 'f1e3a9c'")).toBe(true);
 	expect(isIgnored("Merge commit 'a1b2c3d'; commit 'e4f5a6b'")).toBe(true);
-	expect(
-		isIgnored("Merge commits 'a1b2c3d' and 'e4f5a6b' of https://github.com/o/r"),
-	).toBe(true);
+	expect(isIgnored("Merge commits 'a1b2c3d' and 'e4f5a6b' of https://github.com/o/r")).toBe(true);
 	expect(isIgnored("Merge tags 'v1.0.0' and 'v1.0.1'")).toBe(true);
 });
 
