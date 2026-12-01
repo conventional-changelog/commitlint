@@ -26,28 +26,41 @@ const pathSuffixes = ["", ".js", ".json", `${path.sep}index.js`, `${path.sep}ind
 const specifierSuffixes = ["", ".js", ".json", "/index.js", "/index.json"];
 
 /**
- * Recover the entry point from a package manifest, preferring the ESM
- * (`import`) condition of the `exports` map and falling back to `module`/`main`.
+ * Pick the target of one `exports` entry (string, conditions object or
+ * fallback array), preferring the ESM (`import`) condition.
  */
-const resolveExportsEntry = (manifest: Record<string, unknown>): string => {
-	const fromConditions = (value: unknown): string | undefined => {
-		if (typeof value === "string") {
-			return value;
-		}
-		if (value && typeof value === "object" && !Array.isArray(value)) {
-			const conditions = value as Record<string, unknown>;
-			for (const key of ["import", "module", "node", "default"]) {
-				if (key in conditions) {
-					const resolved = fromConditions(conditions[key]);
-					if (resolved) {
-						return resolved;
-					}
-				}
+const fromConditions = (value: unknown): string | undefined => {
+	if (typeof value === "string") {
+		return value;
+	}
+	if (Array.isArray(value)) {
+		for (const item of value) {
+			const resolved = fromConditions(item);
+			if (resolved) {
+				return resolved;
 			}
 		}
 		return undefined;
-	};
+	}
+	if (value && typeof value === "object") {
+		const conditions = value as Record<string, unknown>;
+		for (const key of ["import", "module", "node", "default"]) {
+			if (key in conditions) {
+				const resolved = fromConditions(conditions[key]);
+				if (resolved) {
+					return resolved;
+				}
+			}
+		}
+	}
+	return undefined;
+};
 
+/**
+ * Recover the root entry point from a package manifest, preferring the ESM
+ * (`import`) condition of the `exports` map and falling back to `module`/`main`.
+ */
+const resolveExportsEntry = (manifest: Record<string, unknown>): string => {
 	let exp = manifest.exports;
 	if (exp && typeof exp === "object" && !Array.isArray(exp) && "." in (exp as object)) {
 		exp = (exp as Record<string, unknown>)["."];
@@ -68,7 +81,20 @@ const resolveEsmPackage = (pkgDir: string, subpath: string): string | undefined 
 		return undefined;
 	}
 
+	const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+
 	if (subpath) {
+		const { exports } = manifest;
+		const target =
+			exports && typeof exports === "object" && !Array.isArray(exports)
+				? fromConditions(exports[`./${subpath}`])
+				: undefined;
+		if (target) {
+			const resolved = path.join(pkgDir, target);
+			if (fs.existsSync(resolved)) {
+				return resolved;
+			}
+		}
 		for (const suffix of pathSuffixes) {
 			const filename = path.join(pkgDir, subpath) + suffix;
 			if (fs.existsSync(filename)) {
@@ -78,7 +104,6 @@ const resolveEsmPackage = (pkgDir: string, subpath: string): string | undefined 
 		return undefined;
 	}
 
-	const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 	const resolved = path.join(pkgDir, resolveExportsEntry(manifest));
 	return fs.existsSync(resolved) ? resolved : undefined;
 };

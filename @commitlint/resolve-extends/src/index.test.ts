@@ -797,6 +797,63 @@ test("resolveFrom resolves a subpath of a pure-ESM package", () => {
 	);
 });
 
+test("resolveFrom resolves a subpath declared in the exports map of a pure-ESM package", () => {
+	const root = scaffoldModule(
+		"esm-only-subpath-preset",
+		{
+			name: "esm-only-subpath-preset",
+			type: "module",
+			exports: {
+				".": { import: "./dist/index.js" },
+				"./strict": { import: "./dist/strict.js" },
+			},
+		},
+		{ "dist/index.js": "export default {};", "dist/strict.js": "export default {};" },
+	);
+
+	expect(resolveFrom("esm-only-subpath-preset/strict", root)).toBe(
+		path.join(root, "node_modules", "esm-only-subpath-preset", "dist", "strict.js"),
+	);
+});
+
+test("resolveFrom resolves a subpath whose exports entry is a fallback array", () => {
+	const root = scaffoldModule(
+		"esm-only-array-subpath-preset",
+		{
+			name: "esm-only-array-subpath-preset",
+			type: "module",
+			exports: {
+				".": { import: "./dist/index.js" },
+				"./strict": [{ import: "./dist/strict.js" }],
+			},
+		},
+		{ "dist/index.js": "export default {};", "dist/strict.js": "export default {};" },
+	);
+
+	expect(resolveFrom("esm-only-array-subpath-preset/strict", root)).toBe(
+		path.join(root, "node_modules", "esm-only-array-subpath-preset", "dist", "strict.js"),
+	);
+});
+
+test("resolveFrom does not load the root entry for a null subpath export", () => {
+	const root = scaffoldModule(
+		"esm-only-null-subpath-preset",
+		{
+			name: "esm-only-null-subpath-preset",
+			type: "module",
+			exports: {
+				".": { import: "./index.js" },
+				"./strict": null,
+			},
+		},
+		{ "index.js": "export default {};", "strict.js": "export default {};" },
+	);
+
+	expect(resolveFrom("esm-only-null-subpath-preset/strict", root)).toBe(
+		path.join(root, "node_modules", "esm-only-null-subpath-preset", "strict.js"),
+	);
+});
+
 test("resolveFrom falls back to main when the exports map has no runtime condition", () => {
 	const root = scaffoldModule(
 		"types-only-preset",
