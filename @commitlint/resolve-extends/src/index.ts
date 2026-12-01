@@ -17,19 +17,11 @@ const dynamicImport = async <T>(id: string): Promise<T> => {
 		return require(id);
 	}
 
-	const imported = await import(
-		path.isAbsolute(id) ? pathToFileURL(id).toString() : id
-	);
+	const imported = await import(path.isAbsolute(id) ? pathToFileURL(id).toString() : id);
 	return ("default" in imported && imported.default) || imported;
 };
 
-const pathSuffixes = [
-	"",
-	".js",
-	".json",
-	`${path.sep}index.js`,
-	`${path.sep}index.json`,
-];
+const pathSuffixes = ["", ".js", ".json", `${path.sep}index.js`, `${path.sep}index.json`];
 
 const specifierSuffixes = ["", ".js", ".json", "/index.js", "/index.json"];
 
@@ -70,12 +62,7 @@ const fromConditions = (value: unknown): string | undefined => {
  */
 const resolveExportsEntry = (manifest: Record<string, unknown>): string => {
 	let exp = manifest.exports;
-	if (
-		exp &&
-		typeof exp === "object" &&
-		!Array.isArray(exp) &&
-		"." in (exp as object)
-	) {
+	if (exp && typeof exp === "object" && !Array.isArray(exp) && "." in (exp as object)) {
 		exp = (exp as Record<string, unknown>)["."];
 	}
 
@@ -87,10 +74,7 @@ const resolveExportsEntry = (manifest: Record<string, unknown>): string => {
 	);
 };
 
-const resolveEsmPackage = (
-	pkgDir: string,
-	subpath: string
-): string | undefined => {
+const resolveEsmPackage = (pkgDir: string, subpath: string): string | undefined => {
 	const manifestPath = path.join(pkgDir, "package.json");
 
 	if (!fs.existsSync(manifestPath)) {
@@ -134,16 +118,14 @@ const resolveEsmPackage = (
 const resolveEsmOnly = (
 	lookup: string,
 	parentPath: string,
-	localRequire: ReturnType<typeof createRequire>
+	localRequire: ReturnType<typeof createRequire>,
 ): string | undefined => {
 	if (path.isAbsolute(lookup) || lookup.startsWith(".")) {
 		return undefined;
 	}
 
 	const segments = lookup.split("/");
-	const pkgName = lookup.startsWith("@")
-		? segments.slice(0, 2).join("/")
-		: segments[0];
+	const pkgName = lookup.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
 	const subpath = lookup.slice(pkgName.length).replace(/^\//, "");
 
 	if ("pnp" in process.versions) {
@@ -152,7 +134,7 @@ const resolveEsmOnly = (
 				resolveToUnqualified(
 					request: string,
 					issuer: string | null,
-					options: { considerBuiltins: boolean }
+					options: { considerBuiltins: boolean },
 				): string | null;
 			};
 			const pkgDir = pnpApi.resolveToUnqualified(pkgName, parentPath, {
@@ -166,11 +148,7 @@ const resolveEsmOnly = (
 			}
 		} catch (err) {
 			if (process.env.DEBUG === "true") {
-				console.debug(
-					`Failed to resolve ${lookup} through Yarn PnP: ${
-						(err as Error).message
-					}`
-				);
+				console.debug(`Failed to resolve ${lookup} through Yarn PnP: ${(err as Error).message}`);
 			}
 		}
 	}
@@ -243,7 +221,7 @@ export const resolveFrom = (lookup: string, parent?: string): string => {
  * @returns path and parserOpts function retrieved from `resolvedParserPreset`
  */
 export const loadParserPreset = async (
-	resolvedParserPreset: string
+	resolvedParserPreset: string,
 ): Promise<Pick<ParserPreset, "path" | "parserOpts">> => {
 	const finalParserOpts = await dynamicImport(resolvedParserPreset);
 
@@ -266,7 +244,7 @@ export interface ResolveExtendsContext {
 
 export default async function resolveExtends(
 	config: UserConfig = {},
-	context: ResolveExtendsContext = {}
+	context: ResolveExtendsContext = {},
 ): Promise<UserConfig> {
 	const { extends: e } = config;
 	const extended = await loadExtends(config, context);
@@ -282,13 +260,13 @@ export default async function resolveExtends(
 					return srcValue;
 				}
 			}),
-		e ? { extends: e } : {}
+		e ? { extends: e } : {},
 	);
 }
 
 async function loadExtends(
 	config: UserConfig = {},
-	context: ResolveExtendsContext = {}
+	context: ResolveExtendsContext = {},
 ): Promise<UserConfig[]> {
 	const { extends: e } = config;
 	const ext = e ? (Array.isArray(e) ? e : [e]) : [];
@@ -341,10 +319,7 @@ function getId(raw: string = "", prefix: string = ""): string {
 	return relative || absolute ? raw : [prefix, raw].filter(String).join("-");
 }
 
-function resolveConfig(
-	raw: string,
-	context: ResolveExtendsContext = {}
-): string {
+function resolveConfig(raw: string, context: ResolveExtendsContext = {}): string {
 	const resolve = context.resolve || resolveId;
 	const id = getId(raw, context.prefix);
 
@@ -374,15 +349,12 @@ function resolveConfig(
 	}
 
 	console.warn(
-		`Resolving ${raw} to legacy config ${legacy}. To silence this warning raise an issue at 'npm repo ${legacy}' to rename to ${id}.`
+		`Resolving ${raw} to legacy config ${legacy}. To silence this warning raise an issue at 'npm repo ${legacy}' to rename to ${id}.`,
 	);
 	return resolved;
 }
 
-function resolveId(
-	specifier: string,
-	context: ResolveExtendsContext = {}
-): string {
+function resolveId(specifier: string, context: ResolveExtendsContext = {}): string {
 	const cwd = context.cwd || process.cwd();
 	const localPath = resolveFromSilent(specifier, cwd);
 
@@ -401,10 +373,7 @@ function resolveId(
 	throw Object.assign(err, { code: "MODULE_NOT_FOUND" });
 }
 
-export function resolveFromSilent(
-	specifier: string,
-	parent?: string
-): string | undefined {
+export function resolveFromSilent(specifier: string, parent?: string): string | undefined {
 	try {
 		return resolveFrom(specifier, parent);
 	} catch {}
@@ -488,11 +457,7 @@ export function resolveFromNpxCache(specifier: string): string | undefined {
 			return require.resolve(specifier, { paths: [npxDir] });
 		} catch (err) {
 			if (process.env.DEBUG === "true") {
-				console.debug(
-					`Failed to resolve ${specifier} from ${npxDir}: ${
-						(err as Error).message
-					}`
-				);
+				console.debug(`Failed to resolve ${specifier} from ${npxDir}: ${(err as Error).message}`);
 			}
 		}
 	}
@@ -503,19 +468,12 @@ export function resolveFromNpxCache(specifier: string): string | undefined {
  * @see https://github.com/sindresorhus/resolve-global/blob/682a6bb0bd8192b74a6294219bb4c536b3708b65/index.js#L7
  */
 export function resolveGlobalSilent(specifier: string): string | undefined {
-	for (const globalPackages of [
-		globalDirectory.npm.packages,
-		globalDirectory.yarn.packages,
-	]) {
+	for (const globalPackages of [globalDirectory.npm.packages, globalDirectory.yarn.packages]) {
 		try {
 			return resolveFrom(specifier, globalPackages);
 		} catch (err) {
 			if (process.env.DEBUG === "true") {
-				console.debug(
-					`Failed to resolve ${specifier} from global: ${
-						(err as Error).message
-					}`
-				);
+				console.debug(`Failed to resolve ${specifier} from global: ${(err as Error).message}`);
 			}
 		}
 	}

@@ -33,9 +33,9 @@ test("falls back to global install", async () => {
 });
 
 test("fails for missing extends", async () => {
-	await expect(() =>
-		resolveExtends({ extends: ["@commitlint/foo-bar"] })
-	).rejects.toThrow(/Cannot find module "@commitlint\/foo-bar" from/);
+	await expect(() => resolveExtends({ extends: ["@commitlint/foo-bar"] })).rejects.toThrow(
+		/Cannot find module "@commitlint\/foo-bar" from/,
+	);
 });
 
 test("does not resolve missing relative configs from the tool installation", async () => {
@@ -47,7 +47,7 @@ test("does not resolve missing relative configs from the tool installation", asy
 			cwd,
 			dynamicImport,
 			resolveGlobal: vi.fn(),
-		} as ResolveExtendsContext)
+		} as ResolveExtendsContext),
 	).rejects.toThrow(/Cannot find module/);
 
 	expect(dynamicImport).not.toHaveBeenCalled();
@@ -65,7 +65,7 @@ test("does not bypass a caller-supplied config resolver", async () => {
 				throw error;
 			},
 			dynamicImport,
-		} as ResolveExtendsContext)
+		} as ResolveExtendsContext),
 	).rejects.toBe(error);
 
 	expect(dynamicImport).not.toHaveBeenCalled();
@@ -230,9 +230,7 @@ test("uses prefix key recursively", async () => {
 	});
 
 	expect(ctx.dynamicImport).toHaveBeenCalledWith("prefix-extender-name");
-	expect(ctx.dynamicImport).toHaveBeenCalledWith(
-		"prefix-recursive-extender-name"
-	);
+	expect(ctx.dynamicImport).toHaveBeenCalledWith("prefix-recursive-extender-name");
 });
 
 test("propagates contents recursively", async () => {
@@ -679,7 +677,7 @@ afterEach(() => {
 const scaffoldModule = (
 	pkg: string,
 	manifest: Record<string, unknown>,
-	files: Record<string, string>
+	files: Record<string, string>,
 ): string => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "resolve-from-"));
 	scaffoldedRoots.push(root);
@@ -697,7 +695,7 @@ const scaffoldModule = (
 const scaffoldPnpModule = (
 	pkg: string,
 	manifest: Record<string, unknown>,
-	files: Record<string, string>
+	files: Record<string, string>,
 ): { root: string; pkgDir: string } => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "resolve-from-pnp-"));
 	scaffoldedRoots.push(root);
@@ -714,13 +712,7 @@ const scaffoldPnpModule = (
 	fs.mkdirSync(pnpApiDir, { recursive: true });
 	fs.writeFileSync(
 		path.join(pnpApiDir, "index.js"),
-		`module.exports.resolveToUnqualified = (request, issuer, options) => request === ${JSON.stringify(
-			pkg
-		)} && issuer === ${JSON.stringify(
-			path.join(root, "noop.js")
-		)} && options.considerBuiltins === false ? ${JSON.stringify(
-			pkgDir
-		)} : undefined;`
+		`module.exports.resolveToUnqualified = (request, issuer, options) => request === ${JSON.stringify(pkg)} && issuer === ${JSON.stringify(path.join(root, "noop.js"))} && options.considerBuiltins === false ? ${JSON.stringify(pkgDir)} : undefined;`,
 	);
 
 	return { root, pkgDir };
@@ -737,11 +729,11 @@ test("resolveFrom resolves a pure-ESM package exposing only the import condition
 			type: "module",
 			exports: { types: "./index.d.ts", import: "./index.js" },
 		},
-		{ "index.js": "export default {};" }
+		{ "index.js": "export default {};" },
 	);
 
 	expect(resolveFrom("esm-only-preset", root)).toBe(
-		path.join(root, "node_modules", "esm-only-preset", "index.js")
+		path.join(root, "node_modules", "esm-only-preset", "index.js"),
 	);
 });
 
@@ -754,7 +746,7 @@ test("resolveFrom does not load pnpapi outside Plug'n'Play", () => {
 			type: "module",
 			exports: { types: "./index.d.ts", import: "./index.js" },
 		},
-		{ "index.js": "export default {};" }
+		{ "index.js": "export default {};" },
 	);
 
 	const descriptor = Object.getOwnPropertyDescriptor(process.versions, "pnp");
@@ -777,14 +769,11 @@ test("resolveFrom resolves a pure-ESM package through Yarn Plug'n'Play", () => {
 			type: "module",
 			exports: { types: "./index.d.ts", import: "./index.js" },
 		},
-		{ "index.js": "export default {};" }
+		{ "index.js": "export default {};" },
 	);
 
 	const descriptor = Object.getOwnPropertyDescriptor(process.versions, "pnp");
-	Object.defineProperty(process.versions, "pnp", {
-		configurable: true,
-		value: "3",
-	});
+	Object.defineProperty(process.versions, "pnp", { configurable: true, value: "3" });
 	try {
 		expect(resolveFrom(pkg, root)).toBe(path.join(pkgDir, "index.js"));
 	} finally {
@@ -799,16 +788,12 @@ test("resolveFrom resolves a pure-ESM package through Yarn Plug'n'Play", () => {
 test("resolveFrom resolves a subpath of a pure-ESM package", () => {
 	const root = scaffoldModule(
 		"esm-only-preset",
-		{
-			name: "esm-only-preset",
-			type: "module",
-			exports: { import: "./index.js" },
-		},
-		{ "index.js": "export default {};", "feature.js": "export default {};" }
+		{ name: "esm-only-preset", type: "module", exports: { import: "./index.js" } },
+		{ "index.js": "export default {};", "feature.js": "export default {};" },
 	);
 
 	expect(resolveFrom("esm-only-preset/feature", root)).toBe(
-		path.join(root, "node_modules", "esm-only-preset", "feature.js")
+		path.join(root, "node_modules", "esm-only-preset", "feature.js"),
 	);
 });
 
@@ -823,20 +808,11 @@ test("resolveFrom resolves a subpath declared in the exports map of a pure-ESM p
 				"./strict": { import: "./dist/strict.js" },
 			},
 		},
-		{
-			"dist/index.js": "export default {};",
-			"dist/strict.js": "export default {};",
-		}
+		{ "dist/index.js": "export default {};", "dist/strict.js": "export default {};" },
 	);
 
 	expect(resolveFrom("esm-only-subpath-preset/strict", root)).toBe(
-		path.join(
-			root,
-			"node_modules",
-			"esm-only-subpath-preset",
-			"dist",
-			"strict.js"
-		)
+		path.join(root, "node_modules", "esm-only-subpath-preset", "dist", "strict.js"),
 	);
 });
 
@@ -851,20 +827,11 @@ test("resolveFrom resolves a subpath whose exports entry is a fallback array", (
 				"./strict": [{ import: "./dist/strict.js" }],
 			},
 		},
-		{
-			"dist/index.js": "export default {};",
-			"dist/strict.js": "export default {};",
-		}
+		{ "dist/index.js": "export default {};", "dist/strict.js": "export default {};" },
 	);
 
 	expect(resolveFrom("esm-only-array-subpath-preset/strict", root)).toBe(
-		path.join(
-			root,
-			"node_modules",
-			"esm-only-array-subpath-preset",
-			"dist",
-			"strict.js"
-		)
+		path.join(root, "node_modules", "esm-only-array-subpath-preset", "dist", "strict.js"),
 	);
 });
 
@@ -879,26 +846,22 @@ test("resolveFrom does not load the root entry for a null subpath export", () =>
 				"./strict": null,
 			},
 		},
-		{ "index.js": "export default {};", "strict.js": "export default {};" }
+		{ "index.js": "export default {};", "strict.js": "export default {};" },
 	);
 
 	expect(resolveFrom("esm-only-null-subpath-preset/strict", root)).toBe(
-		path.join(root, "node_modules", "esm-only-null-subpath-preset", "strict.js")
+		path.join(root, "node_modules", "esm-only-null-subpath-preset", "strict.js"),
 	);
 });
 
 test("resolveFrom falls back to main when the exports map has no runtime condition", () => {
 	const root = scaffoldModule(
 		"types-only-preset",
-		{
-			name: "types-only-preset",
-			exports: { types: "./index.d.ts" },
-			main: "./main.js",
-		},
-		{ "main.js": "module.exports = {};" }
+		{ name: "types-only-preset", exports: { types: "./index.d.ts" }, main: "./main.js" },
+		{ "main.js": "module.exports = {};" },
 	);
 
 	expect(resolveFrom("types-only-preset", root)).toBe(
-		path.join(root, "node_modules", "types-only-preset", "main.js")
+		path.join(root, "node_modules", "types-only-preset", "main.js"),
 	);
 });
