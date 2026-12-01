@@ -179,7 +179,7 @@ spec:
 
 ## BitBucket
 
-Validate commits within a PR by leveraging [BitBucket`s default variables](https://support.atlassian.com/bitbucket-cloud/docs/variables-and-secrets/):
+Validate commits within a PR by leveraging [BitBucket's default variables](https://support.atlassian.com/bitbucket-cloud/docs/variables-and-secrets/):
 
 ```yml
 image: node:22
@@ -188,10 +188,10 @@ pipelines:
   pull-requests:
     default:
       - step:
-        name: Lint commit messages
-        script:
-          - npm install --save-dev @commitlint/config-conventional @commitlint/cli
-          - npx commitlint --from $BITBUCKET_COMMIT~$(git rev-list --count $BITBUCKET_BRANCH ^origin/$BITBUCKET_PR_DESTINATION_BRANCH) --to $BITBUCKET_COMMIT --verbose
+          name: Lint commit messages
+          script:
+            - npm install --save-dev @commitlint/config-conventional @commitlint/cli
+            - npx commitlint --from $BITBUCKET_COMMIT~$(git rev-list --count $BITBUCKET_BRANCH ^origin/$BITBUCKET_PR_DESTINATION_BRANCH) --to $BITBUCKET_COMMIT --verbose
 ```
 
 BitBucket limits git clone depth to 20 commits by default. You can change this behaviour by [changing the `clone` option](https://support.atlassian.com/bitbucket-cloud/docs/git-clone-behavior/).
