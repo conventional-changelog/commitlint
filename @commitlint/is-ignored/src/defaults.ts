@@ -20,9 +20,9 @@ const test = (r: RegExp): ((c: string) => boolean) => r.test.bind(r);
 
 export const wildcards: Matcher[] = [
 	test(
-		/^((Merge pull request)|(Merge (.*?) into (.*?)|(Merge (branch|branches|commits?) (.*?)))(?:\r?\n|$))/,
+		/^((Merge pull request)|(Merge (.*?) into (.*?)|(Merge branch (.*?))|(Merge (branches|commits?|tags) '(.*?)))(?:\r?\n|$))/,
 	),
-	test(/^(Merge tags? (.*?))(?:\r?\n|$)/),
+	test(/^(Merge tag (.*?))(?:\r?\n|$)/),
 	test(/^(R|r)evert (.*)/),
 	test(/^(R|r)eapply (.*)/),
 	test(/^(amend|fixup|squash)!/),
