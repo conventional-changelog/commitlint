@@ -21,6 +21,11 @@ on:
   schedule:
     - cron: "0 0 * * *"
 
+# Every merged change, tests included, runs here on push to master.
+# Checkout is all the token is needed for.
+permissions:
+  contents: read
+
 jobs:
   build:
     if: >-
