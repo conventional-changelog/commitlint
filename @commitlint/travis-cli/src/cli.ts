@@ -60,6 +60,7 @@ async function main() {
 
 async function git(args: string[], nodeOptions: SpawnOptions = {}) {
 	return x(GIT, args, {
+		throwOnError: true,
 		nodeOptions: {
 			stdio: "inherit",
 			...nodeOptions,
@@ -81,6 +82,7 @@ async function isClean() {
 
 async function lint(args: string[], nodeOptions: SpawnOptions = {}, input: string = "") {
 	const result = x(COMMITLINT, args, {
+		throwOnError: true,
 		nodeOptions: {
 			stdio: ["pipe", "inherit", "inherit"],
 			...nodeOptions,
