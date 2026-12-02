@@ -30,11 +30,14 @@ A rule ID that matches a built-in rule or a rule from another plugin replaces th
 
 ### Rule implementation
 
-A rule is a function that gets three arguments:
+A rule receives the following arguments:
 
 - `parsed`: the parsed commit. It has the fields from the parser's `headerCorrespondence` (`type`, `scope` and `subject` by default) and `header`, `body`, `footer`, `notes`, `references`, `mentions`, `merge`, `revert` and `raw`. `revert` is an object with `header` and `hash` for a revert commit. Fields for parts the parser did not find are `null`, and the lists are empty.
 - `when`: the condition from the configuration, `"always"` or `"never"`. It is always set, because commitlint rejects an enabled rule without one. The rule itself decides what `"never"` means, usually the opposite check.
 - `value`: the third item of the rule configuration, or `undefined` if it is not set.
+- `context`: optional information about the commit. For stdin, `--edit`, and `--env`, `await context?.getStagedFiles?.()` returns the staged paths relative to the repository root. It includes additions and deletions, so a rename lists both paths. Rules share the result of the first call. History commands such as `--last` and `--from` / `--to` omit the context. If Git cannot read the index, the method returns `undefined`.
+
+An empty index diff returns `[]`. For example, piping a pull request title into commitlint in a clean CI checkout returns `[]`. During `git commit --amend`, the hook sees only newly staged changes. Amending just the message returns `[]`, even if the previous commit changed files.
 
 It returns `[valid, message]`, or a promise of it. When `valid` is `false`, commitlint reports `message` with the level from the configuration and the rule ID. `message` can be left out, but a failing rule without one is reported as `undefined`. The `RuleImplementation` and `RuleOutcome` types in the [lint API](/api/lint#signature) describe the same contract.
 
