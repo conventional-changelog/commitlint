@@ -42,6 +42,16 @@ Please consider these guidelines when filing a pull request:
 
 A pull request is driven by its author. When you receive review feedback — whether from a maintainer or an automated reviewer — please either address it or reply explaining why you'd skip it, so the PR can keep moving. If anything is unclear, just ask; we're happy to help.
 
+### AI-assisted contributions
+
+AI tools are welcome, and this repo has an [AGENTS.md](../AGENTS.md) for them. A person is still responsible for every pull request:
+
+- Open it yourself, and read and run the change before you do.
+- Make sure the description is true: any output you show comes from a real run.
+- Answer review questions yourself.
+
+We close pull requests that look like they come from an unattended agent, or from an account that opens pull requests across many projects at once, without reviewing them.
+
 ### Coding Rules
 
 To keep the code base of commitlint neat and tidy the following rules apply to every change
