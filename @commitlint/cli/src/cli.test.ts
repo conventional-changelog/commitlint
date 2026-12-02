@@ -1,4 +1,5 @@
 import { describe, test, expect } from "vitest";
+import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +38,64 @@ const cli = (args: string[], options: TestOptions) => {
 
 const gitBootstrap = (fixture: string) => git.bootstrap(fixture, __dirname);
 const fixBootstrap = (fixture: string) => fix.bootstrap(fixture, __dirname);
+
+test("exposes staged paths to rules for stdin, --edit, and --env", async () => {
+	const cwd = await gitBootstrap("fixtures/staged-files");
+	const nodeOptions = { cwd };
+	const staged = "a space-é.txt";
+	await fs.writeFile(path.join(cwd, staged), "staged");
+	await fs.writeFile(path.join(cwd, "untracked.txt"), "untracked");
+	await x("git", ["add", "--", staged], { nodeOptions, throwOnError: true });
+	const edit = path.join(cwd, ".git", "COMMIT_EDITMSG");
+	await fs.writeFile(edit, "feat: edit");
+	const processCwd = await fix.bootstrap();
+
+	for (const args of [[], ["--edit", edit], ["--env", "COMMIT_MSG_FILE"]]) {
+		const result = await cli(["--cwd", cwd, ...args], {
+			cwd: processCwd,
+			env: { ...process.env, COMMIT_MSG_FILE: edit },
+		})("feat: stdin");
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout.trim()).toBe(JSON.stringify([staged]));
+	}
+
+	await x("git", ["commit", "-m", "feat: committed"], { nodeOptions, throwOnError: true });
+	expect((await cli([], { cwd })("feat: empty index")).stdout.trim()).toBe("[]");
+
+	await x("git", ["add", "untracked.txt"], { nodeOptions, throwOnError: true });
+	expect((await cli(["--last"], { cwd })()).stdout.trim()).toBe("null");
+});
+
+test("includes staged submodule updates when Git hides submodule differences", async () => {
+	const cwd = await gitBootstrap("fixtures/staged-files");
+	const runGit = (...args: string[]) =>
+		x("git", args, { nodeOptions: { cwd }, throwOnError: true });
+	const submodule = "vendor/library";
+
+	await runGit("commit", "--allow-empty", "-m", "feat: initial");
+	const before = (await runGit("rev-parse", "HEAD")).stdout.trim();
+	await runGit("update-index", "--add", "--cacheinfo", `160000,${before},${submodule}`);
+	await runGit("commit", "-m", "feat: add submodule");
+	const after = (await runGit("rev-parse", "HEAD")).stdout.trim();
+	await runGit("update-index", "--cacheinfo", `160000,${after},${submodule}`);
+	await runGit("config", "diff.ignoreSubmodules", "all");
+
+	const result = await cli([], { cwd })("feat: update submodule");
+	expect(result.exitCode).toBe(0);
+	expect(result.stdout.trim()).toBe(JSON.stringify([submodule]));
+});
+
+test("returns unavailable staged files for stdin when Git is missing from PATH", async () => {
+	const cwd = await fixBootstrap("fixtures/staged-files");
+	const result = spawnSync(process.execPath, [bin], {
+		cwd,
+		env: { ...process.env, PATH: cwd },
+		input: "feat: stdin",
+		encoding: "utf8",
+	});
+	expect(result.status).toBe(0);
+	expect(result.stdout.trim()).toBe("null");
+});
 
 test("should fail when --cwd references a non-existent directory", async () => {
 	const cwd = await gitBootstrap("fixtures/default");
