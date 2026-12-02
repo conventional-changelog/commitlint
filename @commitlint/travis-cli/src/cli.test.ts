@@ -15,6 +15,7 @@ const __dirname = path.resolve(fileURLToPath(import.meta.url), "..");
 const bin = require.resolve("../cli.js");
 
 const TRAVIS_COMMITLINT_BIN = require.resolve("../fixtures/commitlint");
+const TRAVIS_COMMITLINT_FAIL_BIN = require.resolve("../fixtures/commitlint-fail");
 const TRAVIS_COMMITLINT_GIT_BIN = require.resolve("../fixtures/git");
 
 const validBaseEnv = {
@@ -52,6 +53,18 @@ test("should throw when on travis ci, but env vars are missing", async () => {
 	expect(output.stderr).toContain(
 		"TRAVIS_COMMIT, TRAVIS_COMMIT_RANGE, TRAVIS_EVENT_TYPE, TRAVIS_REPO_SLUG, TRAVIS_PULL_REQUEST_SLUG",
 	);
+});
+
+test("should exit non-zero when commitlint fails", async () => {
+	const output = await cli({
+		env: {
+			...validBaseEnv,
+			TRAVIS_COMMITLINT_BIN: TRAVIS_COMMITLINT_FAIL_BIN,
+		},
+	});
+
+	expect(output.exitCode).not.toBe(0);
+	expect(output.stderr).toContain("commitlint failed");
 });
 
 test("should call git with expected args (test might fail locally)", async () => {
