@@ -120,9 +120,11 @@
         "minimumReleaseAge": null
       },
       {
-        "description": "Keep @types/node on the oldest Node major in engines, so the types don't offer APIs that the minimum Node lacks. Raise the cap together with engines.",
-        "matchPackageNames": [
-          "@types/node"
+        "description": "Keep @types/node, the Node of the tooling (.mise.toml, setup-node) and the container image on the oldest Node major in engines. The types then offer no APIs that the minimum Node lacks, and releases and the image run on a supported Node. Matched by depName: setup-node's packageName is actions/node-versions. Raise the cap together with engines.",
+        "matchDepNames": [
+          "@types/node",
+          "node",
+          "docker.io/library/node"
         ],
         "allowedVersions": "<23"
       }
