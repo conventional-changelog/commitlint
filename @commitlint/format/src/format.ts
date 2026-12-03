@@ -27,7 +27,7 @@ export function format(report: FormattableReport = {}, options: FormatOptions = 
 }
 
 function formatInput(result: FormattableResult & WithInput, options: FormatOptions = {}): string[] {
-	const { color: enabled = true, legacyOutput = false } = options;
+	const { color: enabled = true } = options;
 	const { errors = [], warnings = [], input = "" } = result;
 
 	if (!input) {
@@ -42,11 +42,6 @@ function formatInput(result: FormattableResult & WithInput, options: FormatOptio
 
 	if (!(options.verbose || hasProblems)) {
 		return [];
-	}
-
-	if (legacyOutput) {
-		// legacy: single line with 'input: ' prefix, no extra newlines or dashes
-		return [`${decoration}   input: ${decoratedInput}`];
 	}
 
 	return [`${decoration}   --- input ---\n${decoratedInput}`];

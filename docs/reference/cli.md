@@ -48,8 +48,6 @@ Options:
                         edit=false                                      [string]
   -V, --verbose         enable verbose output for reports without problems
                                                                        [boolean]
-      --legacy-output   use the legacy input output format (single-line 'input:
-                        ...')                                          [boolean]
   -s, --strict          enable strict mode; result code 2 for warnings, 3 for
                         errors                                         [boolean]
       --options         path to a JSON file or Common.js module containing CLI

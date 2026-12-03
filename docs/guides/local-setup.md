@@ -258,9 +258,9 @@ pre-commit install
 > - `default_stages: [pre-commit]` keeps your other hooks, the ones that declare no `stages`, from also running on the commit message.
 
 > [!IMPORTANT]
-> The hook needs Node.js 22.12 or later. By default pre-commit uses the `node` on your `PATH` only when it is installed outside your home directory. A Node.js from nvm, mise, volta or fnm is ignored, and pre-commit downloads the latest Node.js on the first run instead (on Windows it always downloads). A system Node.js outside your home directory is used as it is, even if it is older than commitlint needs.
+> The hook needs Node.js 24 or later. By default pre-commit uses the `node` on your `PATH` only when it is installed outside your home directory. A Node.js from nvm, mise, volta or fnm is ignored, and pre-commit downloads the latest Node.js on the first run instead (on Windows it always downloads). A system Node.js outside your home directory is used as it is, even if it is older than commitlint needs.
 >
-> Set `language_version` on the hook to choose: `system` uses the `node` on your `PATH`, and a version number such as `22.12.0` makes pre-commit download that version.
+> Set `language_version` on the hook to choose: `system` uses the `node` on your `PATH`, and a version number such as `24.0.0` makes pre-commit download that version.
 
 ---
 
@@ -340,7 +340,6 @@ No staged files match any of provided globs.
 # husky > commit-msg
 ```
 
-Since [v21.0.0](https://github.com/conventional-changelog/commitlint/releases/tag/v21.0.0) `commitlint` will output the commit message after a new line (EOL) instead of after a colon.\
-(You can use the `--legacy-output` flag to get the previous output format used in older versions)
+Since [v21.0.0](https://github.com/conventional-changelog/commitlint/releases/tag/v21.0.0) `commitlint` will output the commit message after a new line (EOL) instead of after a colon.
 
 Local linting is fine for fast feedback but can easily be tinkered with. To ensure all commits are linted you'll want to check commits on an automated CI Server too. Learn how to in the [CI Setup guide](/guides/ci-setup).
