@@ -118,6 +118,13 @@
           "lockFileMaintenance"
         ],
         "minimumReleaseAge": null
+      },
+      {
+        "description": "Keep @types/node on the oldest Node major in engines, so the types don't offer APIs that the minimum Node lacks. Raise the cap together with engines.",
+        "matchPackageNames": [
+          "@types/node"
+        ],
+        "allowedVersions": "<23"
       }
     ]
   }
