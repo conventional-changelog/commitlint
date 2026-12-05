@@ -63,7 +63,7 @@ test("should exit non-zero when commitlint fails", async () => {
 		},
 	});
 
-	expect(output.exitCode).not.toBe(0);
+	expect(output.exitCode).toBe(1);
 	expect(output.stderr).toContain("commitlint failed");
 });
 
