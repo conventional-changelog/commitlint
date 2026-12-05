@@ -82,13 +82,13 @@ test("should call git with expected args (test might fail locally)", async () =>
 
 	const invocations = getInvocations(result.stdout);
 
-	expect(invocations.length).toBe(3);
-
-	const [stash, branches, commitlint] = invocations;
-
-	expect(stash).toEqual(["git", "stash", "-k", "-u", "--quiet"]);
-	expect(branches).toEqual(["git", "stash", "pop", "--quiet"]);
-	expect(commitlint).toEqual(["commitlint"]);
+	expect(invocations).toEqual([
+		["git", "stash", "-k", "-u", "--quiet"],
+		["git", "remote", "add", "base", "https://github.com/TRAVIS_REPO_SLUG.git"],
+		["git", "fetch", "base", "--quiet"],
+		["git", "stash", "pop", "--quiet"],
+		["commitlint"],
+	]);
 });
 
 test("should call git with expected args on pull_request (test might fail locally)", async () => {
@@ -104,18 +104,15 @@ test("should call git with expected args on pull_request (test might fail locall
 		env: { ...validBaseEnv, TRAVIS_EVENT_TYPE: "pull_request" },
 	});
 	const invocations = getInvocations(result.stdout);
-	expect(invocations.length).toBe(3);
 
-	const [stash, branches, commitlint] = invocations;
-
-	expect(stash).toEqual(["git", "stash", "-k", "-u", "--quiet"]);
-	expect(branches).toEqual(["git", "stash", "pop", "--quiet"]);
-	expect(commitlint).toEqual([
-		"commitlint",
-		"--from",
-		"TRAVIS_COMMIT_A",
-		"--to",
-		"TRAVIS_COMMIT_B",
+	expect(invocations).toEqual([
+		["git", "stash", "-k", "-u", "--quiet"],
+		["git", "remote", "add", "base", "https://github.com/TRAVIS_REPO_SLUG.git"],
+		["git", "fetch", "base", "--quiet"],
+		["git", "remote", "add", "source", "https://github.com/TRAVIS_PULL_REQUEST_SLUG.git"],
+		["git", "fetch", "source", "--quiet"],
+		["git", "stash", "pop", "--quiet"],
+		["commitlint", "--from", "TRAVIS_COMMIT_A", "--to", "TRAVIS_COMMIT_B"],
 	]);
 });
 
@@ -135,20 +132,23 @@ test("should call git with extra expected args on pull_request (test might fail 
 		["--config", "./config/commitlint.config.js"],
 	);
 	const invocations = getInvocations(result.stdout);
-	expect(invocations.length).toBe(3);
 
-	const [stash, branches, commitlint] = invocations;
-
-	expect(stash).toEqual(["git", "stash", "-k", "-u", "--quiet"]);
-	expect(branches).toEqual(["git", "stash", "pop", "--quiet"]);
-	expect(commitlint).toEqual([
-		"commitlint",
-		"--from",
-		"TRAVIS_COMMIT_A",
-		"--to",
-		"TRAVIS_COMMIT_B",
-		"--config",
-		"./config/commitlint.config.js",
+	expect(invocations).toEqual([
+		["git", "stash", "-k", "-u", "--quiet"],
+		["git", "remote", "add", "base", "https://github.com/TRAVIS_REPO_SLUG.git"],
+		["git", "fetch", "base", "--quiet"],
+		["git", "remote", "add", "source", "https://github.com/TRAVIS_PULL_REQUEST_SLUG.git"],
+		["git", "fetch", "source", "--quiet"],
+		["git", "stash", "pop", "--quiet"],
+		[
+			"commitlint",
+			"--from",
+			"TRAVIS_COMMIT_A",
+			"--to",
+			"TRAVIS_COMMIT_B",
+			"--config",
+			"./config/commitlint.config.js",
+		],
 	]);
 });
 
