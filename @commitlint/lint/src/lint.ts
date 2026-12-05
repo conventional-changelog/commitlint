@@ -154,7 +154,7 @@ export default async function lint(
 			}
 
 			const executableRule = rule as Rule<unknown>;
-			const [valid, message] = await executableRule(parsed, when, value);
+			const [valid, message] = await executableRule(parsed, when, value, opts.ruleContext);
 
 			return {
 				level,

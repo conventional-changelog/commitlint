@@ -338,6 +338,18 @@ test("passes for custom plugin rule", async () => {
 	expect(report.valid).toBe(true);
 });
 
+test("passes ruleContext to a plugin rule", async () => {
+	const ruleContext = { getStagedFiles: async () => ["src/index.ts"] };
+	const rule = vi.fn(() => [true] as const);
+	const options = { plugins: { local: { rules: { "staged-files": rule } } }, ruleContext };
+	await lint(
+		"feat: add an entry point",
+		{ "staged-files": [RuleConfigSeverity.Error, "always"] },
+		options,
+	);
+	expect(rule).toHaveBeenCalledWith(expect.anything(), "always", undefined, ruleContext);
+});
+
 test("returns original message only with commit header", async () => {
 	const message = "foo: bar";
 	const report = await lint(message);
