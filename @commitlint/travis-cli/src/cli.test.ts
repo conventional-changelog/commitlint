@@ -84,10 +84,11 @@ test("should call git with expected args (test might fail locally)", async () =>
 
 	expect(invocations).toEqual([
 		["git", "stash", "-k", "-u", "--quiet"],
-		["git", "remote", "add", "base", "https://github.com/TRAVIS_REPO_SLUG.git"],
-		["git", "fetch", "base", "--quiet"],
+		["git", "remote", "add", "commitlint-base", "https://github.com/TRAVIS_REPO_SLUG.git"],
+		["git", "fetch", "commitlint-base", "--quiet"],
 		["git", "stash", "pop", "--quiet"],
 		["commitlint"],
+		["git", "remote", "remove", "commitlint-base"],
 	]);
 });
 
@@ -107,12 +108,20 @@ test("should call git with expected args on pull_request (test might fail locall
 
 	expect(invocations).toEqual([
 		["git", "stash", "-k", "-u", "--quiet"],
-		["git", "remote", "add", "base", "https://github.com/TRAVIS_REPO_SLUG.git"],
-		["git", "fetch", "base", "--quiet"],
-		["git", "remote", "add", "source", "https://github.com/TRAVIS_PULL_REQUEST_SLUG.git"],
-		["git", "fetch", "source", "--quiet"],
+		["git", "remote", "add", "commitlint-base", "https://github.com/TRAVIS_REPO_SLUG.git"],
+		["git", "fetch", "commitlint-base", "--quiet"],
+		[
+			"git",
+			"remote",
+			"add",
+			"commitlint-source",
+			"https://github.com/TRAVIS_PULL_REQUEST_SLUG.git",
+		],
+		["git", "fetch", "commitlint-source", "--quiet"],
 		["git", "stash", "pop", "--quiet"],
 		["commitlint", "--from", "TRAVIS_COMMIT_A", "--to", "TRAVIS_COMMIT_B"],
+		["git", "remote", "remove", "commitlint-base"],
+		["git", "remote", "remove", "commitlint-source"],
 	]);
 });
 
@@ -135,10 +144,16 @@ test("should call git with extra expected args on pull_request (test might fail 
 
 	expect(invocations).toEqual([
 		["git", "stash", "-k", "-u", "--quiet"],
-		["git", "remote", "add", "base", "https://github.com/TRAVIS_REPO_SLUG.git"],
-		["git", "fetch", "base", "--quiet"],
-		["git", "remote", "add", "source", "https://github.com/TRAVIS_PULL_REQUEST_SLUG.git"],
-		["git", "fetch", "source", "--quiet"],
+		["git", "remote", "add", "commitlint-base", "https://github.com/TRAVIS_REPO_SLUG.git"],
+		["git", "fetch", "commitlint-base", "--quiet"],
+		[
+			"git",
+			"remote",
+			"add",
+			"commitlint-source",
+			"https://github.com/TRAVIS_PULL_REQUEST_SLUG.git",
+		],
+		["git", "fetch", "commitlint-source", "--quiet"],
 		["git", "stash", "pop", "--quiet"],
 		[
 			"commitlint",
@@ -149,6 +164,8 @@ test("should call git with extra expected args on pull_request (test might fail 
 			"--config",
 			"./config/commitlint.config.js",
 		],
+		["git", "remote", "remove", "commitlint-base"],
+		["git", "remote", "remove", "commitlint-source"],
 	]);
 });
 
