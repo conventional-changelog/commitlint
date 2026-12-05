@@ -537,8 +537,8 @@ importers:
         specifier: ^9.0.7
         version: 9.0.10
       commitizen:
-        specifier: ^4.2.4
-        version: 4.3.2(@types/node@22.20.7)(typescript@7.0.2)
+        specifier: ^5.0.0
+        version: 5.0.1(@types/node@22.20.7)(typescript@7.0.2)
 
   '@commitlint/ensure':
     dependencies:
@@ -724,8 +724,8 @@ importers:
         specifier: ^22.0.0
         version: 22.20.7
       commitizen:
-        specifier: ^4.2.4
-        version: 4.3.2(@types/node@22.20.7)(typescript@7.0.2)
+        specifier: ^5.0.0
+        version: 5.0.1(@types/node@22.20.7)(typescript@7.0.2)
       rxjs:
         specifier: ^7.5.5
         version: 7.8.2
@@ -2648,6 +2648,11 @@ packages:
     engines: {node: '>= 18'}
     hasBin: true
 
+  commitizen@5.0.1:
+    resolution: {integrity: sha512-7J9K8WBLm29iCeSXDzkEx0O0jsi3gMrQcTHBfJCjz+zQSVY4zTs2RA3y3cpNdQBKU7crZAgDf6qLeUgiKcDsfg==}
+    engines: {node: '>= 22.13'}
+    hasBin: true
+
   common-ancestor-path@2.0.0:
     resolution: {integrity: sha512-dnN3ibLeoRf2HNC+OlCiNc5d2zxbLJXOtiZUudNFSXZrNSydxcCsSpRzXwfu7BBWCIfHPw+xTayeBvJCP/D8Ng==}
     engines: {node: '>= 18'}
@@ -2768,6 +2773,10 @@ packages:
   detect-indent@6.1.0:
     resolution: {integrity: sha512-reYkTUJAZb9gUuZ2RvVCNhVHdg62RHnJ7WJl8ftMi4diZ6NWlciOzQN88pUhSELEwflJht4oQDv0F0BMlwaYtA==}
     engines: {node: '>=8'}
+
+  detect-indent@7.0.2:
+    resolution: {integrity: sha512-y+8xyqdGLL+6sh0tVeHcfP/QDd8gUgbasolJJpY7NgeQGSZ739bDtSiaiDgtoicy+mtYB81dKLxO9xRhCyIB3A==}
+    engines: {node: '>=12.20'}
 
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
@@ -2997,6 +3006,10 @@ packages:
   glob@14.0.6:
     resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
     engines: {node: 18 || 20 || >=22}
+
+  glob@15.0.0:
+    resolution: {integrity: sha512-tiRK5MxAsWTadBLU7T3r2hanLM785BdqH9cfQ9wSTQNU+yULR5gTNiHjB1jpp88qIbX1U+rdrCUXhNv9A2G91g==}
+    engines: {node: 20 || >=22}
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -3806,6 +3819,10 @@ packages:
   path-scurry@3.0.0:
     resolution: {integrity: sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==}
     engines: {node: 18 || 20 || >=22}
+
+  path-scurry@4.1.0:
+    resolution: {integrity: sha512-V/lmmLwmIUkQzwMR7vAvmTfFH6Pq3QLJryRRO7QSEH5ZpjxpWXA5hGVH1fVnUaT8q8qb1J08NGaaTu501JLRnA==}
+    engines: {node: 20 || >=22}
 
   path-to-regexp@6.3.0:
     resolution: {integrity: sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ==}
@@ -6120,6 +6137,21 @@ snapshots:
       - '@types/node'
       - typescript
 
+  commitizen@5.0.1(@types/node@22.20.7)(typescript@7.0.2):
+    dependencies:
+      cachedir: 2.4.0
+      cz-conventional-changelog: 3.3.0(typescript@7.0.2)
+      dedent: 1.7.2
+      detect-indent: 7.0.2
+      glob: 15.0.0
+      inquirer: 8.2.7(@types/node@22.20.7)
+      minimist: 1.2.8
+      strip-json-comments: 5.1.0
+    transitivePeerDependencies:
+      - '@types/node'
+      - babel-plugin-macros
+      - typescript
+
   common-ancestor-path@2.0.0: {}
 
   concat-map@0.0.1: {}
@@ -6231,6 +6263,8 @@ snapshots:
   detect-file@1.0.0: {}
 
   detect-indent@6.1.0: {}
+
+  detect-indent@7.0.2: {}
 
   detect-libc@2.1.2: {}
 
@@ -6443,6 +6477,11 @@ snapshots:
       minimatch: 11.0.8
       minipass: 7.1.3
       path-scurry: 3.0.0
+
+  glob@15.0.0:
+    dependencies:
+      minimatch: 11.0.9
+      path-scurry: 4.1.0
 
   glob@7.2.3:
     dependencies:
@@ -7572,6 +7611,8 @@ snapshots:
     dependencies:
       lru-cache: 11.5.3
       minipass: 7.1.3
+
+  path-scurry@4.1.0: {}
 
   path-to-regexp@6.3.0: {}
 
