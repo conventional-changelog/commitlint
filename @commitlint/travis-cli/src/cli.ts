@@ -32,29 +32,37 @@ main().catch((err) => {
 async function main() {
 	validate();
 
-	// Stash changes in working copy if needed
 	const pop = await stash();
+	const remotes: string[] = [];
 
-	// Make base and source available as dedicated remotes
-	await Promise.all([
-		() => fetch({ name: "base", url: `https://github.com/${REPO_SLUG}.git` }),
-		IS_PR
-			? () => fetch({ name: "source", url: `https://github.com/${PR_SLUG}.git` })
-			: () => Promise.resolve(),
-	]);
+	try {
+		// Make base and source available as dedicated remotes
+		await fetch({ name: "base", url: `https://github.com/${REPO_SLUG}.git` }, remotes);
+		if (IS_PR) {
+			await fetch({ name: "source", url: `https://github.com/${PR_SLUG}.git` }, remotes);
+		}
 
-	// Restore stashed changes if any
-	await pop();
+		await pop();
 
-	const args = process.argv.slice(2);
+		const args = process.argv.slice(2);
 
-	// Lint all commits in TRAVIS_COMMIT_RANGE if available
-	if (IS_PR && RANGE) {
-		const [start, end] = RANGE.split(".").filter(Boolean);
-		await lint(["--from", start, "--to", end, ...args]);
-	} else {
-		const input = await log(COMMIT);
-		await lint(args, {}, input);
+		// Lint all commits in TRAVIS_COMMIT_RANGE if available
+		if (IS_PR && RANGE) {
+			const [start, end] = RANGE.split(".").filter(Boolean);
+			await lint(["--from", start, "--to", end, ...args]);
+		} else {
+			const input = await log(COMMIT);
+			await lint(args, {}, input);
+		}
+	} finally {
+		try {
+			await pop();
+		} finally {
+			// Remove remotes created by this run
+			for (const remote of remotes) {
+				await removeRemote(remote);
+			}
+		}
 	}
 }
 
@@ -68,9 +76,22 @@ async function git(args: string[], nodeOptions: SpawnOptions = {}) {
 	});
 }
 
-async function fetch({ name, url }: { name: string; url: string }) {
-	await git(["remote", "add", name, url]);
-	await git(["fetch", name, "--quiet"]);
+async function fetch({ name, url }: { name: string; url: string }, remotes: string[]) {
+	const remote = `commitlint-${name}`;
+	await removeRemote(remote, { stdio: ["pipe", "pipe", "pipe"] });
+	await git(["remote", "add", remote, url]);
+	remotes.push(remote);
+	await git(["fetch", remote, "--quiet"]);
+}
+
+async function removeRemote(name: string, nodeOptions: SpawnOptions = {}) {
+	await x(GIT, ["remote", "remove", name], {
+		throwOnError: false,
+		nodeOptions: {
+			stdio: "inherit",
+			...nodeOptions,
+		},
+	});
 }
 
 async function isClean() {
@@ -107,7 +128,15 @@ async function stash() {
 		return () => Promise.resolve();
 	}
 	await git(["stash", "-k", "-u", "--quiet"]);
-	return () => git(["stash", "pop", "--quiet"]);
+
+	let popped = false;
+	return async () => {
+		if (popped) {
+			return;
+		}
+		popped = true;
+		await git(["stash", "pop", "--quiet"]);
+	};
 }
 
 function validate() {
