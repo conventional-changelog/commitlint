@@ -36,12 +36,10 @@ async function main() {
 	const pop = await stash();
 
 	// Make base and source available as dedicated remotes
-	await Promise.all([
-		() => fetch({ name: "base", url: `https://github.com/${REPO_SLUG}.git` }),
-		IS_PR
-			? () => fetch({ name: "source", url: `https://github.com/${PR_SLUG}.git` })
-			: () => Promise.resolve(),
-	]);
+	await fetch({ name: "base", url: `https://github.com/${REPO_SLUG}.git` });
+	if (IS_PR) {
+		await fetch({ name: "source", url: `https://github.com/${PR_SLUG}.git` });
+	}
 
 	// Restore stashed changes if any
 	await pop();
