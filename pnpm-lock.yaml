@@ -538,7 +538,7 @@ importers:
         version: 9.0.10
       commitizen:
         specifier: ^5.0.0
-        version: 5.0.1(@types/node@22.20.7)(typescript@7.0.2)
+        version: 5.0.2(@types/node@22.20.7)(typescript@7.0.2)
 
   '@commitlint/ensure':
     dependencies:
@@ -725,7 +725,7 @@ importers:
         version: 22.20.7
       commitizen:
         specifier: ^5.0.0
-        version: 5.0.1(@types/node@22.20.7)(typescript@7.0.2)
+        version: 5.0.2(@types/node@22.20.7)(typescript@7.0.2)
       rxjs:
         specifier: ^7.5.5
         version: 7.8.2
@@ -2651,9 +2651,9 @@ packages:
     engines: {node: '>= 18'}
     hasBin: true
 
-  commitizen@5.0.1:
-    resolution: {integrity: sha512-7J9K8WBLm29iCeSXDzkEx0O0jsi3gMrQcTHBfJCjz+zQSVY4zTs2RA3y3cpNdQBKU7crZAgDf6qLeUgiKcDsfg==}
-    engines: {node: '>= 22.13'}
+  commitizen@5.0.2:
+    resolution: {integrity: sha512-29OnS5kGBqYqNt8SAKhwOtt1zkbJx5JxWs2apxngIeqbYkTkOdS6Mqv53/z0ytLmwbgSvi9bEsAo4iBvOXyICQ==}
+    engines: {node: ^22.23.5 || ^24.22.3 || >=26.13.1}
     hasBin: true
 
   common-ancestor-path@2.0.0:
@@ -6146,7 +6146,7 @@ snapshots:
       - '@types/node'
       - typescript
 
-  commitizen@5.0.1(@types/node@22.20.7)(typescript@7.0.2):
+  commitizen@5.0.2(@types/node@22.20.7)(typescript@7.0.2):
     dependencies:
       cachedir: 2.4.0
       cz-conventional-changelog: 3.3.0(typescript@7.0.2)
