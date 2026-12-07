@@ -19,8 +19,6 @@ const REQUIRED = [
 ];
 
 const COMMIT = process.env.TRAVIS_COMMIT || "";
-const REPO_SLUG = process.env.TRAVIS_REPO_SLUG;
-const PR_SLUG = process.env.TRAVIS_PULL_REQUEST_SLUG || REPO_SLUG;
 const RANGE = process.env.TRAVIS_COMMIT_RANGE;
 const IS_PR = process.env.TRAVIS_EVENT_TYPE === "pull_request";
 
@@ -34,14 +32,6 @@ async function main() {
 
 	// Stash changes in working copy if needed
 	const pop = await stash();
-
-	// Make base and source available as dedicated remotes
-	await Promise.all([
-		() => fetch({ name: "base", url: `https://github.com/${REPO_SLUG}.git` }),
-		IS_PR
-			? () => fetch({ name: "source", url: `https://github.com/${PR_SLUG}.git` })
-			: () => Promise.resolve(),
-	]);
 
 	// Restore stashed changes if any
 	await pop();
@@ -66,11 +56,6 @@ async function git(args: string[], nodeOptions: SpawnOptions = {}) {
 			...nodeOptions,
 		},
 	});
-}
-
-async function fetch({ name, url }: { name: string; url: string }) {
-	await git(["remote", "add", name, url]);
-	await git(["fetch", name, "--quiet"]);
 }
 
 async function isClean() {
