@@ -127,6 +127,13 @@
           "docker.io/library/node"
         ],
         "allowedVersions": "<23"
+      },
+      {
+        "description": "Widen peer dependency ranges on a new major (^4 || ^5 becomes ^4 || ^5 || ^6) instead of replacing them. The global update-lockfile strategy falls back to replace, and a replaced peer range breaks npm installs (ERESOLVE) for users still on an older major. Narrow the ranges deliberately in a breaking release.",
+        "matchDepTypes": [
+          "peerDependencies"
+        ],
+        "rangeStrategy": "widen"
       }
     ]
   }
