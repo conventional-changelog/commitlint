@@ -681,7 +681,7 @@ importers:
         version: link:../types
       conventional-changelog-angular:
         specifier: ^9.0.0
-        version: 9.4.0
+        version: 9.4.1
       conventional-commits-parser:
         specifier: ^7.0.0
         version: 7.1.4
@@ -825,7 +825,7 @@ importers:
         version: 22.20.7
       conventional-changelog-angular:
         specifier: ^9.0.0
-        version: 9.4.0
+        version: 9.4.1
       conventional-commits-parser:
         specifier: ^7.0.0
         version: 7.1.4
@@ -2725,6 +2725,10 @@ packages:
 
   conventional-changelog-angular@9.4.0:
     resolution: {integrity: sha512-HdxRxuS8bBXVIuo4V82gvSwAXT0vYQUizrjs/izmPg5JdDstr8v8I5hduGL3iQbG+o310dUDxC4+LetuS5hu9w==}
+    engines: {node: '>=22'}
+
+  conventional-changelog-angular@9.4.1:
+    resolution: {integrity: sha512-sV9p9DTo6dC5dnzNaJfdGr+bn6FhIh2DDQJo5gEV8kgSnPNcKERrQj3hmx5lru37bANn3twXT+6qlAF9mUQ49Q==}
     engines: {node: '>=22'}
 
   conventional-changelog-atom@5.1.0:
@@ -6052,6 +6056,10 @@ snapshots:
   content-type@3.1.1: {}
 
   conventional-changelog-angular@9.4.0:
+    dependencies:
+      '@conventional-changelog/template': 1.4.1
+
+  conventional-changelog-angular@9.4.1:
     dependencies:
       '@conventional-changelog/template': 1.4.1
 
