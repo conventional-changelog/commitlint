@@ -538,7 +538,7 @@ importers:
         version: 9.0.10
       commitizen:
         specifier: ^6.0.0
-        version: 6.0.0(@types/node@22.20.8)
+        version: 6.1.0(@types/node@22.20.8)
 
   '@commitlint/ensure':
     dependencies:
@@ -725,7 +725,7 @@ importers:
         version: 22.20.8
       commitizen:
         specifier: ^6.0.0
-        version: 6.0.0(@types/node@22.20.8)
+        version: 6.1.0(@types/node@22.20.8)
       rxjs:
         specifier: ^7.5.5
         version: 7.8.2
@@ -2706,8 +2706,8 @@ packages:
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
 
-  commitizen@6.0.0:
-    resolution: {integrity: sha512-C0bxR+WmbXfWXVLrSsRPrGiG9u/VB4srQQIl50LSitBtO2pWyLbfDv6Gi030/DXCnQ/ZGZ4GtGCdSmblUhkRMQ==}
+  commitizen@6.1.0:
+    resolution: {integrity: sha512-QFw5hoAemzspQ/yI5hu+oSvMaMYU/CcVN2dMMxX/RRPDNJmnSnnsvuzmtHtDP8mLHGQwNoYYrNjGd3fvWor0og==}
     engines: {node: ^22.23.5 || ^24.22.3 || >=26.13.1}
     hasBin: true
 
@@ -6051,7 +6051,7 @@ snapshots:
 
   comma-separated-tokens@2.0.3: {}
 
-  commitizen@6.0.0(@types/node@22.20.8):
+  commitizen@6.1.0(@types/node@22.20.8):
     dependencies:
       '@commitizen/config': 1.0.1
       cachedir: 2.4.0
