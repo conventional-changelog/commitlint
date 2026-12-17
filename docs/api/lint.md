@@ -34,9 +34,11 @@ type Report = {
 }
 
 type RuleOutcome = [boolean, string?];
-type RuleImplementation = (parsed: any, when?: RuleCondition, value?: any) => RuleOutcome | Promise<RuleOutcome>;
+type RuleContext = { getStagedFiles?: () => Promise<readonly string[] | undefined> };
+type RuleImplementation = (parsed: any, when?: RuleCondition, value?: any, context?: RuleContext) => RuleOutcome | Promise<RuleOutcome>;
 
 type Options = {
+  ruleContext?: RuleContext;
   parserOpts?: any;
   plugins?: {[pluginName: string]: {rules: {[ruleName: string]: RuleImplementation}}};
   ignores?: ((commit: string) => boolean)[];
