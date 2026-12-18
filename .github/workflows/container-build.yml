@@ -10,6 +10,9 @@ on:
       - "Dockerfile.ci"
   # Started by release.yml after publishing, with the release tag as ref.
   workflow_dispatch:
+# The image is pushed with the Docker Hub secrets; the token only checks out.
+permissions:
+  contents: read
 jobs:
   container-build:
     if: github.repository == 'conventional-changelog/commitlint'

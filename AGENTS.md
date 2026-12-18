@@ -14,6 +14,6 @@ commitlint lints commit messages, so its own history is held to that standard. S
 
 Choose by what the change is, whatever release it produces.
 
-The merge queue squashes, so the pull request title becomes the commit on master. Give the title, every commit and the "Types of changes" boxes the same type, and update all three together if the type changes.
+The merge queue squashes, so the pull request title becomes the commit on master. Give the title, every commit and the "Types of changes" boxes the same type, and update all three together if the type changes. The one exception is the failing-test commit of the [test-driven flow](.github/CONTRIBUTING.md#test-driven-development), which stays `test`.
 
 When two types fit, name both in the pull request description and say which you chose.

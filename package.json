@@ -54,8 +54,8 @@
     "@vitest/coverage-istanbul": "~5.1.0",
     "husky": "^9.1.5",
     "lerna": "^10.0.0",
-    "lint-staged": "17.6.3",
-    "oxfmt": "^0.80.0",
+    "lint-staged": "17.7.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.58.0",
     "typescript": "^7.0.0",
     "vite": "^8.0.0",
@@ -83,10 +83,10 @@
     ]
   },
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=22.18.0",
     "pnpm": ">=11"
   },
-  "packageManager": "pnpm@12.24.0+sha512.5f90f50a48aa40f01dc43bd3acb528922fd899d3b909015fdb23af73bb31c578f29ceb29be9a4d6f0146adb34206aac332796043cc5024b815ef76288cbac767",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "renovate": {
     "rangeStrategy": "update-lockfile",
     "rebaseWhen": "behind-base-branch",
@@ -118,6 +118,22 @@
           "lockFileMaintenance"
         ],
         "minimumReleaseAge": null
+      },
+      {
+        "description": "Keep @types/node, the Node of the tooling (.mise.toml, setup-node) and the container image on the oldest Node major in engines. The types then offer no APIs that the minimum Node lacks, and releases and the image run on a supported Node. Matched by depName: setup-node's packageName is actions/node-versions. Raise the cap together with engines.",
+        "matchDepNames": [
+          "@types/node",
+          "node",
+          "docker.io/library/node"
+        ],
+        "allowedVersions": "<23"
+      },
+      {
+        "description": "Widen peer dependency ranges on a new major (^4 || ^5 becomes ^4 || ^5 || ^6) instead of replacing them. The global update-lockfile strategy falls back to replace, and a replaced peer range breaks npm installs (ERESOLVE) for users still on an older major. Narrow the ranges deliberately in a breaking release.",
+        "matchDepTypes": [
+          "peerDependencies"
+        ],
+        "rangeStrategy": "widen"
       }
     ]
   }
