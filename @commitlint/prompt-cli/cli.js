@@ -5,11 +5,13 @@ import { prompter } from "@commitlint/prompt";
 import inquirer from "inquirer";
 import { x } from "tinyexec";
 
-main().catch((err) => {
+main().catch(onError);
+
+function onError(err) {
 	setTimeout(() => {
 		throw err;
 	});
-});
+}
 
 function main() {
 	const { values: flags } = parseArgs({
@@ -31,11 +33,16 @@ function main() {
 }
 
 function isStageEmpty() {
-	return x("git", ["diff", "--cached"]).then((r) => r.stdout === "");
+	return x("git", ["diff", "--cached"], { throwOnError: true }).then((r) => r.stdout === "");
 }
 
 function commit(message) {
 	const result = x("git", ["commit", "-m", message]);
 	result.process.stdout.pipe(process.stdout);
 	result.process.stderr.pipe(process.stderr);
+	result.then((r) => {
+		if (r.exitCode !== 0) {
+			process.exitCode = r.exitCode ?? 1;
+		}
+	}, onError);
 }

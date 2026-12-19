@@ -100,3 +100,34 @@ test("should exit non-zero when git commit fails", async () => {
 	expect(actual.exitCode).toBe(128);
 	expect(actual.stderr).toContain("index.lock");
 }, 10000);
+
+test("should exit 0 when git commit succeeds", async () => {
+	const cwd = await git.bootstrap();
+	await stage(cwd);
+	await fs.writeFile(
+		path.join(cwd, "commitlint.config.mjs"),
+		`export default { rules: { "scope-empty": [2, "always"], "body-empty": [2, "always"], "footer-empty": [2, "always"] } };`,
+	);
+
+	const result = x(bin, [], { nodeOptions: { cwd } });
+	const answers = [
+		["type:", "feat\n"],
+		["subject:", "add feature\n"],
+	];
+	let index = 0;
+	let seen = "";
+	result.process.stdout.on("data", (chunk) => {
+		seen += chunk.toString();
+		const next = answers[index];
+		if (next && seen.includes(next[0])) {
+			seen = "";
+			index++;
+			result.process.stdin.write(next[1]);
+		}
+	});
+
+	const actual = await result;
+	expect(actual.exitCode).toBe(0);
+	const log = await x("git", ["log", "-1", "--oneline"], { nodeOptions: { cwd } });
+	expect(log.exitCode).toBe(0);
+}, 10000);
