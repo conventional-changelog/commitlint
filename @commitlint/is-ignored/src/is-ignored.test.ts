@@ -64,6 +64,21 @@ test("should return true for branch merges with newline characters and more char
 	expect(isIgnored("Merge branch 'ctrom-YarnBuild'\r\n # some comment")).toBe(true);
 });
 
+test("should return true for git's other default merge messages", () => {
+	expect(isIgnored("Merge branches 'feat-a' and 'feat-b'")).toBe(true);
+	expect(isIgnored("Merge branches 'a', 'b' and 'c'\n")).toBe(true);
+	expect(isIgnored("Merge commit 'f1e3a9c'")).toBe(true);
+	expect(isIgnored("Merge commit 'a1b2c3d'; commit 'e4f5a6b'")).toBe(true);
+	expect(isIgnored("Merge commits 'a1b2c3d' and 'e4f5a6b' of https://github.com/o/r")).toBe(true);
+	expect(isIgnored("Merge tags 'v1.0.0' and 'v1.0.1'")).toBe(true);
+});
+
+test("should return false for normal commits that start like a merge", () => {
+	expect(isIgnored("Merge commits from upstream")).toBe(false);
+	expect(isIgnored("Merge commit hooks config")).toBe(false);
+	expect(isIgnored("Merge tags and labels views")).toBe(false);
+});
+
 test("should return true for tag merges", () => {
 	expect(isIgnored("Merge tag '1.1.1'")).toBe(true);
 	expect(isIgnored("Merge tag 'a tag'")).toBe(true);
