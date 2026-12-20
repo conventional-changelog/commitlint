@@ -77,7 +77,7 @@ echo "fix: some message" # passes
 - **level**: `error`
 - **value**
   ```
-  'lowerCase'
+  'lower-case'
   ```
 
 ```sh
@@ -161,7 +161,18 @@ echo "feat!: drop node 18" # passes
 ```
 
 ```sh
-echo "fix: some message that is way too long and breaks the line max-length by several characters" # fails
+echo "fix: some message that is way too long and breaks the header rule 'header-max-length' by several characters" # fails
+echo "fix: some message" # passes
+```
+
+#### header-trim
+
+- **condition**: `header` must not have initial or trailing whitespaces
+- **rule**: `always`
+- **level**: `error`
+
+```sh
+echo "fix: some message " # fails
 echo "fix: some message" # passes
 ```
 
