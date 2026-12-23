@@ -18,6 +18,7 @@ This config enforces the [Conventional Commits](https://conventionalcommits.org/
 The stylistic rules are inherited from the [Angular commit convention](https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md) commitlint originates from:
 
 - `header-max-length`, `body-max-line-length` and `footer-max-line-length` limit lines to 100 characters to keep messages readable in git tooling — body and footer lines containing URLs or email trailers are exempt
+- `header-trim` disallows leading and trailing whitespace in the header
 - `type-enum` restricts the type to the list below, while the specification allows any type
 - `type-case`, `subject-case` and `subject-full-stop` normalize style: lower-case types, no sentence-case, start-case, pascal-case or upper-case subjects, no trailing full-stop
 
@@ -206,7 +207,7 @@ BREAKING CHANGE: It will be significant" # passes
 echo "fix: some message
 
 BREAKING CHANGE: footer with multiple lines
-has a message that is way too long and will break the line rule 'line-max-length' by several characters" # fails
+has a message that is way too long and will break the line rule 'footer-max-line-length' by several characters" # fails
 
 echo "fix: some message
 
@@ -244,7 +245,7 @@ body" # passes
 echo "fix: some message
 
 body with multiple lines
-has a message that is way too long and will break the line rule 'line-max-length' by several characters" # fails
+has a message that is way too long and will break the line rule 'body-max-line-length' by several characters" # fails
 
 echo "fix: some message
 
