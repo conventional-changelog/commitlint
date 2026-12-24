@@ -1,10 +1,11 @@
 import { test, expect } from "vitest";
 import { RuleConfigSeverity } from "@commitlint/types";
 
-import getForcedCaseFn from "./get-forced-case-fn.js";
+import getForcedCaseFn, { getCaseError } from "./get-forced-case-fn.js";
+import type { RuleEntry } from "./types.js";
 
 test("should not apply", () => {
-	let rule = getForcedCaseFn(["name", [RuleConfigSeverity.Disabled]]);
+	let rule = getForcedCaseFn(["subject-case", [RuleConfigSeverity.Disabled]]);
 	expect(rule("test")).toBe("test");
 	expect(rule("test-foo")).toBe("test-foo");
 	expect(rule("testFoo")).toBe("testFoo");
@@ -16,14 +17,14 @@ test("should not apply", () => {
 	expect(rule("testFoo")).toBe("testFoo");
 	expect(rule("TEST_FOO")).toBe("TEST_FOO");
 
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "never"]]);
+	rule = getForcedCaseFn(["subject-case", [RuleConfigSeverity.Warning, "never"]]);
 	expect(rule("test")).toBe("test");
 	expect(rule("test-foo")).toBe("test-foo");
 	expect(rule("testFoo")).toBe("testFoo");
 	expect(rule("TEST_FOO")).toBe("TEST_FOO");
 
 	rule = getForcedCaseFn([
-		"name",
+		"subject-case",
 		[RuleConfigSeverity.Warning, "always", ["camel-case", "lowercase"]],
 	]);
 	expect(rule("test")).toBe("test");
@@ -33,47 +34,58 @@ test("should not apply", () => {
 });
 
 test("should throw error on invalid casing", () => {
-	let rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always"]]);
+	let rule = getForcedCaseFn(["subject-case", [RuleConfigSeverity.Warning, "always"]]);
 	expect(() => rule("test")).toThrow('Unknown target case "undefined"');
 
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "foo"]]);
+	rule = getForcedCaseFn(["subject-case", [RuleConfigSeverity.Warning, "always", "foo"]]);
 	expect(() => rule("test")).toThrow('Unknown target case "foo"');
 });
 
-test("should convert text correctly", () => {
-	let rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "camel-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("testFooBarBazBaz");
+const subjectCase = (value: unknown): RuleEntry => [
+	"subject-case",
+	[RuleConfigSeverity.Warning, "always", value],
+];
 
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "kebab-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("test-foo-bar-baz-baz");
+test.each([
+	["upper-case", "TEST_FOOBAR-BAZ BAZ"],
+	["uppercase", "TEST_FOOBAR-BAZ BAZ"],
+	["sentence-case", "TEST_FOOBar-baz baz"],
+	["sentencecase", "TEST_FOOBar-baz baz"],
+	["lower-case", "test_foobar-baz baz"],
+	["lowercase", "test_foobar-baz baz"],
+	["lowerCase", "test_foobar-baz baz"],
+])("should convert text to %s", (value, expected) => {
+	const rule = subjectCase(value);
+	expect(getForcedCaseFn(rule)("TEST_FOOBar-baz baz")).toBe(expected);
+	expect(getCaseError(rule, expected)).toBeUndefined();
+});
 
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "snake-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("test_foo_bar_baz_baz");
+test.each(["camel-case", "kebab-case", "snake-case", "pascal-case", "start-case"])(
+	"should report text that can't be converted to %s safely",
+	(value) => {
+		const rule = subjectCase(value);
+		expect(getForcedCaseFn(rule)("TEST_FOOBar-baz baz")).toBe("TEST_FOOBar-baz baz");
+		expect(getCaseError(rule, "TEST_FOOBar-baz baz")).toBe(`must be ${value}`);
+	},
+);
 
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "pascal-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("TestFooBarBazBaz");
+test("should only convert text outside quotes", () => {
+	expect(getForcedCaseFn(subjectCase("lower-case"))("Don't Update `ESLint` Or 'Vite'")).toBe(
+		"don't update `ESLint` or 'Vite'",
+	);
+	expect(getForcedCaseFn(subjectCase("upper-case"))('add "ESLint" config')).toBe(
+		'ADD "ESLint" CONFIG',
+	);
+	expect(getForcedCaseFn(subjectCase("sentence-case"))("add `eslint` config")).toBe(
+		"Add `eslint` config",
+	);
+});
 
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "start-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("TEST FOO Bar Baz Baz");
-
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "upper-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("TEST_FOOBAR-BAZ BAZ");
-
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "uppercase"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("TEST_FOOBAR-BAZ BAZ");
-
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "sentence-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("TEST_FOOBar-baz baz");
-
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "sentencecase"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("TEST_FOOBar-baz baz");
-
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "lower-case"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("test_foobar-baz baz");
-
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "lowercase"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("test_foobar-baz baz");
-
-	rule = getForcedCaseFn(["name", [RuleConfigSeverity.Warning, "always", "lowerCase"]]);
-	expect(rule("TEST_FOOBar-baz baz")).toBe("test_foobar-baz baz");
+test("should not report text when the rule is not a single enforced case", () => {
+	expect(getCaseError(undefined, "Foo")).toBeUndefined();
+	expect(getCaseError(["subject-case", [RuleConfigSeverity.Disabled]], "Foo")).toBeUndefined();
+	expect(getCaseError(subjectCase(["camel-case", "lowercase"]), "Foo Bar")).toBeUndefined();
+	expect(
+		getCaseError(["subject-case", [RuleConfigSeverity.Error, "never", "sentence-case"]], "Foo"),
+	).toBeUndefined();
 });
