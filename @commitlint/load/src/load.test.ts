@@ -519,9 +519,14 @@ test("resolves parser preset from conventional commits", async () => {
 	expect(actual.parserPreset).toBeDefined();
 	expect(actual.parserPreset!.name).toBe("conventional-changelog-conventionalcommits");
 	expect(typeof actual.parserPreset!.parserOpts).toBe("object");
-	expect((actual.parserPreset!.parserOpts as any).headerPattern).toEqual(
-		/^(\w*)(?:\((.*)\))?!?: (.*)$/,
-	);
+	// Check what the preset's pattern does rather than its exact source, which
+	// upstream changes (e.g. hyphenated and non-ASCII types in v10.4.3)
+	const { headerPattern } = actual.parserPreset!.parserOpts as { headerPattern: RegExp };
+	expect(headerPattern.exec("feat(scope)!: subject")?.slice(1)).toEqual([
+		"feat",
+		"scope",
+		"subject",
+	]);
 });
 
 test("resolves parser preset from conventional angular", async () => {
@@ -560,9 +565,12 @@ test("resolves parser preset from conventional commits without factory support",
 	expect(actual.parserPreset).toBeDefined();
 	expect(actual.parserPreset!.name).toBe("conventional-changelog-conventionalcommits");
 	expect(typeof actual.parserPreset!.parserOpts).toBe("object");
-	expect((actual.parserPreset!.parserOpts as any).headerPattern).toEqual(
-		/^(\w*)(?:\((.*)\))?!?: (.*)$/,
-	);
+	const { headerPattern } = actual.parserPreset!.parserOpts as { headerPattern: RegExp };
+	expect(headerPattern.exec("feat(scope)!: subject")?.slice(1)).toEqual([
+		"feat",
+		"scope",
+		"subject",
+	]);
 });
 
 test("helpUrl should be loaded from the shareable config", async () => {
