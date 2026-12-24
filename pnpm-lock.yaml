@@ -701,6 +701,9 @@ importers:
       '@commitlint/load':
         specifier: workspace:^
         version: link:../load
+      '@commitlint/rules':
+        specifier: workspace:^
+        version: link:../rules
       '@commitlint/types':
         specifier: workspace:^
         version: link:../types
