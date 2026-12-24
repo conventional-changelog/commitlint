@@ -343,13 +343,25 @@ test.each(["функция", "über", "機能", "feat2", "fix_it", "日本語_2"
 	},
 );
 
-test.each(["功 能: subject", "功能。: subject", "功能-x: subject"])(
-	"does not accept spaces or punctuation in the type of %s",
+test.each(["功 能: subject", "feat x: subject"])(
+	"does not accept spaces in the type of %s",
 	async (header) => {
 		const actual = await parse(header);
 
 		expect(actual.type).toBe(null);
 		expect(actual.subject).toBe(null);
+	},
+);
+
+// The angular preset accepts anything but whitespace, ":", "(", ")" and "!"
+// in the type since v9.4.3 (conventional-changelog/conventional-changelog#1611)
+test.each(["feat-x", "功能-x", "功能。"])(
+	"parses the hyphenated or punctuated type %s like the preset",
+	async (type) => {
+		const actual = await parse(`${type}: subject`);
+
+		expect(actual.type).toBe(type);
+		expect(actual.subject).toBe("subject");
 	},
 );
 
