@@ -7,5 +7,10 @@
   },
   "include": ["./src"],
   "exclude": ["./src/**/*.test.ts", "./lib/**/*"],
-  "references": [{ "path": "../types" }, { "path": "../load" }]
+  "references": [
+    { "path": "../types" },
+    { "path": "../load" },
+    { "path": "../ensure" },
+    { "path": "../rules" }
+  ]
 }
