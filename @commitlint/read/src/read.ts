@@ -26,6 +26,69 @@ function normalizePaths(path?: string | string[]): string[] | undefined {
 	return paths.length > 0 ? paths : undefined;
 }
 
+function tokenizeGitLogArgs(input: string): string[] {
+	const args: string[] = [];
+	let current = "";
+	let quote: '"' | "'" | undefined;
+	let escaped = false;
+	let hasContent = false;
+
+	for (const character of input) {
+		if (escaped) {
+			current += character;
+			escaped = false;
+			hasContent = true;
+			continue;
+		}
+
+		if (character === "\\" && quote !== "'") {
+			escaped = true;
+			hasContent = true;
+			continue;
+		}
+
+		if (quote) {
+			if (character === quote) {
+				quote = undefined;
+			} else {
+				current += character;
+			}
+			hasContent = true;
+			continue;
+		}
+
+		if (character === '"' || character === "'") {
+			quote = character;
+			hasContent = true;
+			continue;
+		}
+
+		if (/\s/.test(character)) {
+			if (hasContent) {
+				args.push(current);
+				current = "";
+				hasContent = false;
+			}
+			continue;
+		}
+
+		current += character;
+		hasContent = true;
+	}
+
+	if (escaped) {
+		current += "\\";
+	}
+	if (quote) {
+		throw new TypeError("Unterminated quote in gitLogArgs");
+	}
+	if (hasContent) {
+		args.push(current);
+	}
+
+	return args;
+}
+
 // Get commit messages
 export default async function getCommitMessages(
 	settings: GetCommitMessageOptions,
@@ -112,11 +175,23 @@ export default async function getCommitMessages(
 	};
 	if (gitLogArgs) {
 		const { values, positionals } = parseArgs({
-			args: gitLogArgs.split(" "),
+			args: tokenizeGitLogArgs(gitLogArgs),
+			options: {
+				since: { type: "string" },
+				skip: { type: "string" },
+			},
 			strict: false,
+			allowPositionals: true,
 		});
+		const { since, skip, ...otherValues } = values as {
+			since?: string;
+			skip?: string;
+			[key: string]: unknown;
+		};
 		gitOptions = {
-			...values,
+			...otherValues,
+			since,
+			skip,
 			_: positionals,
 			from,
 			to,
