@@ -102,6 +102,40 @@ test("should pass the config file and cwd on to load", async () => {
 	expect(load).toHaveBeenLastCalledWith({}, options);
 });
 
+test("should not retain a previous header length across input calls", async () => {
+	const originalHeaderMaxLength = testConfig.rules["header-max-length"];
+	const firstPrompt = stub({
+		"input-custom": {
+			type: "fix",
+			scope: "",
+			subject: "x",
+			body: "",
+			footer: "",
+		},
+	});
+	const secondPrompt = stub({
+		"input-custom": {
+			type: "fix",
+			scope: "",
+			subject: "a subject that is longer than the previous header limit",
+			body: "",
+			footer: "",
+		},
+	});
+
+	try {
+		testConfig.rules["header-max-length"] = [2, "always", 10];
+		expect(await input(firstPrompt)).toBe("fix: x");
+
+		testConfig.rules["header-max-length"] = [0, "always", 10];
+		expect(await input(secondPrompt)).toBe(
+			"fix: a subject that is longer than the previous header limit",
+		);
+	} finally {
+		testConfig.rules["header-max-length"] = originalHeaderMaxLength;
+	}
+});
+
 function stub(config: Record<string, Record<string, unknown>>): PromptModule {
 	const prompt = async (questions: DistinctQuestion | DistinctQuestion[]): Promise<any> => {
 		const result: Answers = {};

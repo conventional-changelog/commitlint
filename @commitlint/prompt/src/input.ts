@@ -29,7 +29,10 @@ export async function input(prompter: PromptModule, options: LoadOptions = {}): 
 		prompter.registerPrompt("input-custom", InputCustomPrompt);
 
 		for (const input of parts) {
-			const inputSetting: InputSetting = settings[input];
+			// Settings are module-level defaults. Copy each part before applying
+			// per-call header limits so a later input() call cannot inherit the
+			// previous call's configuration.
+			const inputSetting: InputSetting = { ...settings[input] };
 			const inputRules = getRules(input, rules);
 			if (headerParts.includes(input) && maxLength < Infinity) {
 				inputSetting.header = {
