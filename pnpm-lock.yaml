@@ -931,7 +931,7 @@ importers:
         version: 2.0.2
       tar-fs:
         specifier: ^3.0.5
-        version: 3.1.4(bare-buffer@3.7.3)
+        version: 3.1.5(bare-buffer@3.7.3)
       tinyexec:
         specifier: ^1.0.0
         version: 1.6.0
@@ -4142,8 +4142,8 @@ packages:
   tabbable@6.5.2:
     resolution: {integrity: sha512-XgdnB1nGU6KU4VgMnZPaZCx7M1hBrLyEiZYau2G2gq9UT0d7d4FUBlNX7vvPlm/B1vk1PjrzJBx9Lbv4fsqS9g==}
 
-  tar-fs@3.1.4:
-    resolution: {integrity: sha512-S0lrlrJkynj6otwBGsd+1YHWvbgac42+LeHavSzgokehNdiRg1D4eGFDi1cceiG1fQlSTnnss+agdRQl5Bb1DA==}
+  tar-fs@3.1.5:
+    resolution: {integrity: sha512-EoQlWbm5TU2glM7XgYARTBHKSdT7uDhvTgFxA/W5zMwUWntlCmQ8PiciH0zfwKrdw/jhWbnxf8HliJPNBtR3wg==}
 
   tar-stream@2.2.0:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
@@ -7790,7 +7790,7 @@ snapshots:
 
   tabbable@6.5.2: {}
 
-  tar-fs@3.1.4(bare-buffer@3.7.3):
+  tar-fs@3.1.5(bare-buffer@3.7.3):
     dependencies:
       pump: 3.0.4
       tar-stream: 3.3.0(bare-buffer@3.7.3)
