@@ -140,6 +140,16 @@ test.each([
 	expect(result).toEqual([expected]);
 });
 
+test("keeps outer quotes in a one-line last commit message", async () => {
+	const cwd: string = await git.bootstrap();
+
+	await x("git", ["commit", "--allow-empty", "--cleanup=verbatim", "-m", '"feat: quoted"'], {
+		nodeOptions: { cwd },
+	});
+
+	expect(await read({ cwd, last: true })).toEqual(['"feat: quoted"']);
+});
+
 test("should read commits from the last annotated tag", async () => {
 	const cwd: string = await git.bootstrap();
 
