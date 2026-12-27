@@ -89,6 +89,36 @@ test("get edit commit message while skipping first commit", async () => {
 	expect(actual).toEqual(expected);
 });
 
+test("supports multi-digit skip values in git log arguments", async () => {
+	const cwd: string = await git.bootstrap();
+	for (const message of ["first", "second", "third", "fourth"]) {
+		await x("git", ["commit", "--allow-empty", "-m", message], {
+			nodeOptions: { cwd },
+		});
+	}
+
+	const actual = await read({ from: "HEAD~3", cwd, gitLogArgs: "--skip 2" });
+
+	expect(actual).toEqual(["second\n\n"]);
+});
+
+test("preserves quoted values in git log arguments", async () => {
+	const cwd: string = await git.bootstrap();
+	await x("git", ["commit", "--allow-empty", "-m", "first"], {
+		nodeOptions: { cwd },
+	});
+	await x("git", ["commit", "--allow-empty", "-m", "second"], {
+		nodeOptions: { cwd },
+	});
+
+	const actual = await read({
+		cwd,
+		gitLogArgs: '--since "2000-01-01 00:00:00"',
+	});
+
+	expect(actual).toEqual(["second\n\n", "first\n\n"]);
+});
+
 test("should only read the last commit", async () => {
 	const cwd: string = await git.bootstrap();
 
