@@ -120,6 +120,13 @@
         "minimumReleaseAge": null
       },
       {
+        "description": "Keep the vitepress>vite override on vite 6: vitepress 1.6 does not build with vite 8 (#5173). Lift with vitepress 2.",
+        "matchDepNames": [
+          "vitepress>vite"
+        ],
+        "allowedVersions": "<7"
+      },
+      {
         "description": "Keep @types/node, the Node of the tooling (.mise.toml, setup-node) and the container image on the oldest Node major in engines. The types then offer no APIs that the minimum Node lacks, and releases and the image run on a supported Node. Matched by depName: setup-node's packageName is actions/node-versions. Raise the cap together with engines.",
         "matchDepNames": [
           "@types/node",
