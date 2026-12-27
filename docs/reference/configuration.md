@@ -144,7 +144,7 @@ This means installed npm packages and local files can be used.
 == npm
 
 ```sh
-npm install --save-dev commitlint-config-lerna @commitlint/config-conventional
+npm install --save-dev commitlint-config-lerna-scopes @commitlint/config-conventional
 ```
 
 ::: code-group
@@ -152,10 +152,10 @@ npm install --save-dev commitlint-config-lerna @commitlint/config-conventional
 ```js [commitlint.config.js]
 export default {
   extends: [
-    'lerna' // prefixed with commitlint-config-*,
-    '@commitlint/config-conventional' // scoped packages are not prefixed
-  ]
-}
+    "lerna-scopes", // prefixed with commitlint-config-*
+    "@commitlint/config-conventional", // scoped packages are not prefixed
+  ],
+};
 ```
 
 == local
