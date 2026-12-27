@@ -143,6 +143,8 @@ This means installed npm packages and local files can be used.
 :::tabs
 == npm
 
+For example, in a Lerna monorepo:
+
 ```sh
 npm install --save-dev commitlint-config-lerna-scopes @commitlint/config-conventional
 ```
