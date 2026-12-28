@@ -1,3 +1,4 @@
+import { ExitPromptError } from "@inquirer/core";
 import { render } from "@inquirer/testing";
 import { expect, test } from "vitest";
 
@@ -76,4 +77,12 @@ test("applies forceLeadingBlankFn on submit", async () => {
 	events.keypress("enter");
 
 	expect(await answer).toBe("\ndetails");
+});
+
+test("rejects with ExitPromptError when non-TTY input closes while idle", async () => {
+	const { answer, input } = await render(InputCustomPrompt as any, baseConfig);
+
+	input.end();
+
+	await expect(answer).rejects.toThrow(ExitPromptError);
 });

@@ -1,10 +1,14 @@
 import {
+	AbortPromptError,
 	createPrompt,
+	ExitPromptError,
 	isEnterKey,
 	isTabKey,
 	makeTheme,
+	useEffect,
 	useKeypress,
 	usePrefix,
+	useRef,
 	useState,
 } from "@inquirer/core";
 import pc from "picocolors";
@@ -29,19 +33,39 @@ export interface InputCustomConfig {
 	transformer?(value: string, answers?: Result, options?: Record<string, unknown>): string;
 }
 
-const InputCustomPrompt: (config: InputCustomConfig) => Promise<string> = createPrompt<
-	string,
-	InputCustomConfig
->((config, done) => {
+interface InternalInputCustomConfig extends InputCustomConfig {
+	onClose?: () => void;
+}
+
+const rawPrompt = createPrompt<string, InternalInputCustomConfig>((config, done) => {
 	if (!config.maxLength) {
 		throw new Error("You must provide a `maxLength` parameter");
 	}
 
 	const theme = makeTheme({}, undefined);
 	const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
+	const statusRef = useRef<"idle" | "loading" | "done">("idle");
+	statusRef.current = status;
 	const [value, setValue] = useState("");
 	const [errorMsg, setError] = useState<string | undefined>(undefined);
 	const prefix = usePrefix({ status, theme });
+
+	// On non-TTY (piped) EOF, @inquirer/core clears effects without rejecting.
+	// Abort if readline closes while idle so callers receive ExitPromptError.
+	useEffect((rl) => {
+		if (!config.onClose) {
+			return;
+		}
+		const onClose = () => {
+			if (statusRef.current === "idle") {
+				config.onClose?.();
+			}
+		};
+		rl.on("close", onClose);
+		return () => {
+			rl.removeListener("close", onClose);
+		};
+	}, []);
 
 	const tabCompletion = (config.tabCompletion || [])
 		.map((item) => item.value)
@@ -120,5 +144,31 @@ const InputCustomPrompt: (config: InputCustomConfig) => Promise<string> = create
 
 	return [`${header}${promptLine}`, bottomContent];
 });
+
+const InputCustomPrompt = async (
+	config: InputCustomConfig,
+	context?: {
+		input?: NodeJS.ReadableStream;
+		output?: NodeJS.WritableStream;
+		signal?: AbortSignal;
+		clearPromptOnDone?: boolean;
+	},
+): Promise<string> => {
+	const controller = new AbortController();
+	const signal = context?.signal
+		? AbortSignal.any([context.signal, controller.signal])
+		: controller.signal;
+	try {
+		return await rawPrompt(
+			{ ...config, onClose: () => controller.abort() },
+			{ ...context, signal },
+		);
+	} catch (err) {
+		if (err instanceof AbortPromptError && !context?.signal?.aborted) {
+			throw new ExitPromptError("User force closed the prompt with EOF");
+		}
+		throw err;
+	}
+};
 
 export default InputCustomPrompt;
