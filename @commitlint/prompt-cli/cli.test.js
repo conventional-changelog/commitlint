@@ -106,3 +106,24 @@ test("should exit with the exit code of a failed git commit", async () => {
 	expect(actual.stderr).toContain("index.lock");
 	expect(actual.exitCode).toBe(128);
 }, 10000);
+
+test("should commit and exit 0 when git commit succeeds", async () => {
+	const cwd = await git.bootstrap();
+	await stage(cwd);
+	// Leave only the type and subject questions
+	await fs.writeFile(
+		path.join(cwd, "commitlint.config.mjs"),
+		`export default { rules: { "scope-empty": [2, "always"], "body-empty": [2, "always"], "footer-empty": [2, "always"] } };`,
+	);
+
+	// With `stdio` set, tinyexec keeps stdin open for the answers
+	const result = x(bin, [], { nodeOptions: { cwd, stdio: "pipe" } });
+	answer(result, [
+		{ prompt: "? type:", value: "feat" },
+		{ prompt: "? subject:", value: "add a feature" },
+	]);
+	const actual = await result;
+	expect(actual.exitCode).toBe(0);
+	const log = await x("git", ["log", "-1", "--format=%s"], { nodeOptions: { cwd } });
+	expect(log.stdout.trim()).toBe("feat: add a feature");
+}, 10000);
