@@ -89,6 +89,56 @@ test("get edit commit message while skipping first commit", async () => {
 	expect(actual).toEqual(expected);
 });
 
+test("reads a --skip value given after a space", async () => {
+	const cwd: string = await git.bootstrap();
+	for (const message of ["alpha", "beta", "gamma", "delta"]) {
+		await x("git", ["commit", "--allow-empty", "-m", message], { nodeOptions: { cwd } });
+	}
+
+	const actual = await read({ from: "HEAD~3", cwd, gitLogArgs: "--skip 2" });
+	expect(actual).toEqual(["beta\n\n"]);
+});
+
+test("reads a --since value given after a space", async () => {
+	const cwd: string = await git.bootstrap();
+	for (const [message, date] of [
+		["alpha", "2001-01-01T00:00:00Z"],
+		["beta", "2001-06-01T00:00:00Z"],
+	]) {
+		await x("git", ["commit", "--allow-empty", "-m", message], {
+			nodeOptions: {
+				cwd,
+				env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+			},
+		});
+	}
+
+	const actual = await read({ cwd, gitLogArgs: "--since 2001-03-01" });
+	expect(actual).toEqual(["beta\n\n"]);
+});
+
+test.each(["--skip", "--since"])("rejects %s without a value", async (option) => {
+	const cwd: string = await git.bootstrap();
+	await x("git", ["commit", "--allow-empty", "-m", "alpha"], { nodeOptions: { cwd } });
+
+	await expect(read({ cwd, gitLogArgs: option })).rejects.toThrow(
+		`${option} in gitLogArgs needs a value`,
+	);
+});
+
+test("ignores extra spaces in gitLogArgs", async () => {
+	const cwd: string = await git.bootstrap();
+	for (const message of ["alpha", "beta", "gamma", "delta"]) {
+		await x("git", ["commit", "--allow-empty", "-m", message], { nodeOptions: { cwd } });
+	}
+
+	const actual = await read({ from: "HEAD~3", cwd, gitLogArgs: " --skip  2 " });
+	expect(actual).toEqual(["beta\n\n"]);
+	await expect(read({ cwd, gitLogArgs: "--skip " })).rejects.toThrow(
+		"--skip in gitLogArgs needs a value",
+	);
+});
+
 test("should only read the last commit", async () => {
 	const cwd: string = await git.bootstrap();
 
