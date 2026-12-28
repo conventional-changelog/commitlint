@@ -120,7 +120,8 @@ export default async function getCommitMessages(
 	};
 	if (gitLogArgs) {
 		const { values, positionals } = parseArgs({
-			args: gitLogArgs.split(" "),
+			// Drop the empty tokens of repeated spaces, which an option would read as its value
+			args: gitLogArgs.split(" ").filter((arg) => arg !== ""),
 			// The options that take a value, so `--skip 2` reads like `--skip=2`
 			options: {
 				since: { type: "string" },
@@ -130,12 +131,12 @@ export default async function getCommitMessages(
 		});
 		gitOptions = {
 			...values,
-			since: optionValue("since", values.since),
-			skip: optionValue("skip", values.skip),
 			_: positionals,
 			from,
 			to,
 			...(normalizedPaths ? { path: normalizedPaths } : {}),
+			since: optionValue("since", values.since),
+			skip: optionValue("skip", values.skip),
 		};
 	}
 
