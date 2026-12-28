@@ -26,6 +26,14 @@ function normalizePaths(path?: string | string[]): string[] | undefined {
 	return paths.length > 0 ? paths : undefined;
 }
 
+// parseArgs gives `true` for an option that is missing its value
+function optionValue(name: string, value: string | boolean | undefined): string | undefined {
+	if (typeof value === "boolean") {
+		throw new TypeError(`--${name} in gitLogArgs needs a value`);
+	}
+	return value;
+}
+
 // Get commit messages
 export default async function getCommitMessages(
 	settings: GetCommitMessageOptions,
@@ -113,10 +121,17 @@ export default async function getCommitMessages(
 	if (gitLogArgs) {
 		const { values, positionals } = parseArgs({
 			args: gitLogArgs.split(" "),
+			// The options that take a value, so `--skip 2` reads like `--skip=2`
+			options: {
+				since: { type: "string" },
+				skip: { type: "string" },
+			},
 			strict: false,
 		});
 		gitOptions = {
 			...values,
+			since: optionValue("since", values.since),
+			skip: optionValue("skip", values.skip),
 			_: positionals,
 			from,
 			to,
