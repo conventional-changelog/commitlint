@@ -4,7 +4,7 @@ import type { InputCustomOptions } from "inquirer";
 import type { InputSetting, RuleEntry, Result, ResultPart } from "./types.js";
 
 import format from "./format.js";
-import getForcedCaseFn from "./get-forced-case-fn.js";
+import getForcedCaseFn, { getCaseError } from "./get-forced-case-fn.js";
 import getForcedLeadingFn from "./get-forced-leading-fn.js";
 import meta from "./meta.js";
 import {
@@ -40,7 +40,9 @@ export default function getPrompt(
 
 	const required = emptyRule ? ruleIsNotApplicable(emptyRule) : false;
 
-	const forceCaseFn = getForcedCaseFn(rules.find(getHasName("case")));
+	// The body is free text: changing its case would break URLs and names.
+	const caseRule = type === "body" ? undefined : rules.find(getHasName("case"));
+	const forceCaseFn = getForcedCaseFn(caseRule);
 	const forceLeadingBlankFn = getForcedLeadingFn(rules.find(getHasName("leading-blank")));
 
 	const maxLengthRule = rules.find(getHasName("max-length"));
@@ -88,6 +90,10 @@ export default function getPrompt(
 			if (input.length > 0 && tabValues.length > 0 && !tabValues.includes(input)) {
 				return `⚠ ${pc.bold(type)} must be one of ${tabValues.join(", ")}.`;
 			}
+			const caseError = getCaseError(caseRule, input);
+			if (caseError) {
+				return `⚠ ${pc.bold(type)} ${caseError}.`;
+			}
 			return true;
 		},
 		tabCompletion,
@@ -110,9 +116,9 @@ export default function getPrompt(
 			return prefix + EOL;
 		},
 		maxLength,
-		transformer(value: string) {
-			return forceCaseFn(value);
-		},
+		// Store the answer in the enforced case, matching what the transformer displays.
+		filter: forceCaseFn,
+		transformer: forceCaseFn,
 		forceLeadingBlankFn,
 	};
 }
