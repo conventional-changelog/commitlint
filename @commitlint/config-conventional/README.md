@@ -9,7 +9,7 @@ Use with [@commitlint/cli](https://npm.im/@commitlint/cli) and [@commitlint/prom
 
 ```sh
 npm install --save-dev @commitlint/config-conventional @commitlint/cli
-echo "export default {extends: ['@commitlint/config-conventional']};" > commitlint.config.js
+echo "export default {extends: ['@commitlint/config-conventional']};" > commitlint.config.mjs
 ```
 
 ## Beyond the specification
