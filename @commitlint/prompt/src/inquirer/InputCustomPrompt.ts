@@ -1,107 +1,174 @@
-/// <reference path="./inquirer.d.ts" />
+import {
+	AbortPromptError,
+	createPrompt,
+	ExitPromptError,
+	isEnterKey,
+	isTabKey,
+	makeTheme,
+	useEffect,
+	useKeypress,
+	usePrefix,
+	useRef,
+	useState,
+} from "@inquirer/core";
 import pc from "picocolors";
 
-import inquirer, { type Answers, type InputCustomOptions } from "inquirer";
-import InputPrompt from "inquirer/lib/prompts/input.js";
-import observe from "inquirer/lib/utils/events.js";
-import type { Interface as ReadlineInterface, Key } from "node:readline";
-import type { Subscription } from "rxjs";
+import type { Result, ResultPart } from "../library/types.js";
 
-import SuccessfulPromptStateData = inquirer.prompts.SuccessfulPromptStateData;
-
-interface KeyDescriptor {
+export interface InputCustomCompletionOption {
 	value: string;
-	key: Key;
+	description?: string;
 }
 
-export default class InputCustomPrompt<
-	TQuestion extends InputCustomOptions = InputCustomOptions,
-> extends InputPrompt<TQuestion> {
-	private lineSubscription: Subscription;
-	private readonly tabCompletion: string[];
+export interface InputCustomConfig {
+	name: ResultPart;
+	message: string;
+	answers?: Result;
+	log?(answers?: Result): string;
+	tabCompletion?: InputCustomCompletionOption[];
+	maxLength(answers?: Result): number;
+	forceLeadingBlankFn(input: string): string;
+	validate?(input: string, answers?: Result): boolean | string | Promise<boolean | string>;
+	filter?(input: string, answers?: Result): string;
+	transformer?(value: string, answers?: Result, options?: Record<string, unknown>): string;
+}
 
-	constructor(question: TQuestion, readLine: ReadlineInterface, answers: Answers) {
-		super(question, readLine, answers);
+interface InternalInputCustomConfig extends InputCustomConfig {
+	onClose?: () => void;
+}
 
-		if (this.opt.log) {
-			this.rl.write(this.opt.log(answers));
+const rawPrompt = createPrompt<string, InternalInputCustomConfig>((config, done) => {
+	if (!config.maxLength) {
+		throw new Error("You must provide a `maxLength` parameter");
+	}
+
+	const theme = makeTheme({}, undefined);
+	const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
+	const statusRef = useRef<"idle" | "loading" | "done">("idle");
+	statusRef.current = status;
+	const [value, setValue] = useState("");
+	const [errorMsg, setError] = useState<string | undefined>(undefined);
+	const prefix = usePrefix({ status, theme });
+
+	// On non-TTY (piped) EOF, @inquirer/core clears effects without rejecting.
+	// Abort if readline closes while idle so callers receive ExitPromptError.
+	useEffect((rl) => {
+		if (!config.onClose) {
+			return;
+		}
+		const onClose = () => {
+			if (statusRef.current === "idle") {
+				config.onClose?.();
+			}
+		};
+		rl.on("close", onClose);
+		return () => {
+			rl.removeListener("close", onClose);
+		};
+	}, []);
+
+	const tabCompletion = (config.tabCompletion || [])
+		.map((item) => item.value)
+		.sort((a, b) => a.localeCompare(b));
+
+	const measureInput = (input: string): number => {
+		if (config.filter) {
+			return config.filter(input, config.answers).length;
+		}
+		return input.length;
+	};
+
+	useKeypress(async (key, rl) => {
+		if (status !== "idle") {
+			return;
 		}
 
-		if (!this.opt.maxLength) {
-			this.throwParamError("maxLength");
-		}
-
-		const events = observe(this.rl);
-		this.lineSubscription = events.keypress.subscribe(this.onKeyPress2.bind(this));
-		this.tabCompletion = (this.opt.tabCompletion || [])
-			.map((item) => item.value)
-			.sort((a, b) => a.localeCompare(b));
-	}
-
-	onEnd(state: SuccessfulPromptStateData): void {
-		this.lineSubscription.unsubscribe();
-		// Add or remove leading blank if rule is active.
-		state.value = this.opt.forceLeadingBlankFn(state.value);
-		super.onEnd(state);
-	}
-
-	/**
-	 * @see https://nodejs.org/api/readline.html#readline_rl_write_data_key
-	 * @see https://nodejs.org/api/readline.html#readline_rl_line
-	 */
-	updateLine(line: string): void {
-		this.rl.write(null as any, { ctrl: true, name: "b" });
-		this.rl.write(null as any, { ctrl: true, name: "d" });
-		this.rl.write(line.substr(this.rl.line.length));
-	}
-
-	onKeyPress2(e: KeyDescriptor): void {
-		if (e.key.name === "tab" && this.tabCompletion.length > 0) {
-			let line = this.rl.line.trim();
+		if (isEnterKey(key)) {
+			setStatus("loading");
+			const isValid = config.validate ? await config.validate(value, config.answers) : true;
+			if (isValid === true) {
+				// Add or remove leading blank if rule is active.
+				const answer = config.forceLeadingBlankFn(value);
+				setError(undefined);
+				setValue(answer);
+				setStatus("done");
+				done(answer);
+			} else {
+				rl.write(value);
+				setError(typeof isValid === "string" ? isValid : "Invalid input");
+				setStatus("idle");
+			}
+		} else if (isTabKey(key) && tabCompletion.length > 0) {
+			let line = value.trim();
 			if (line.length > 0) {
-				for (const item of this.tabCompletion) {
+				for (const item of tabCompletion) {
 					if (item.startsWith(line) && item !== line) {
 						line = item;
 						break;
 					}
 				}
 			}
-			this.updateLine(line);
+			rl.clearLine(0);
+			rl.write(line);
+			setValue(line);
+			setError(undefined);
+		} else {
+			setValue(rl.line);
+			setError(undefined);
+		}
+	});
+
+	const answered = status === "done";
+	const header = config.log ? config.log(config.answers) : "";
+
+	let promptLine = `${prefix} ${theme.style.message(config.message, status)}`;
+	if (answered) {
+		promptLine += ` ${pc.cyan(value)}`;
+	} else if (config.transformer) {
+		promptLine += ` ${config.transformer(value, config.answers, {})}`;
+	} else {
+		promptLine += ` ${value}`;
+	}
+
+	let bottomContent = "";
+	if (errorMsg && !answered) {
+		bottomContent = pc.red(">> ") + errorMsg;
+	} else if (!answered) {
+		const maxLength = config.maxLength(config.answers);
+		if (maxLength < Infinity) {
+			const lengthRemaining = maxLength - measureInput(value);
+			const color = lengthRemaining <= 5 ? pc.red : lengthRemaining <= 10 ? pc.yellow : pc.gray;
+			bottomContent = color(`${lengthRemaining} characters left`);
 		}
 	}
 
-	measureInput(input: string): number {
-		if (this.opt.filter) {
-			return this.opt.filter(input, this.answers).length;
+	return [`${header}${promptLine}`, bottomContent];
+});
+
+const InputCustomPrompt = async (
+	config: InputCustomConfig,
+	context?: {
+		input?: NodeJS.ReadableStream;
+		output?: NodeJS.WritableStream;
+		signal?: AbortSignal;
+		clearPromptOnDone?: boolean;
+	},
+): Promise<string> => {
+	const controller = new AbortController();
+	const signal = context?.signal
+		? AbortSignal.any([context.signal, controller.signal])
+		: controller.signal;
+	try {
+		return await rawPrompt(
+			{ ...config, onClose: () => controller.abort() },
+			{ ...context, signal },
+		);
+	} catch (err) {
+		if (err instanceof AbortPromptError && !context?.signal?.aborted) {
+			throw new ExitPromptError("User force closed the prompt with EOF");
 		}
-		return input.length;
+		throw err;
 	}
+};
 
-	render(error?: string): void {
-		const answered = this.status === "answered";
-
-		let message = this.getQuestion();
-		const length = this.measureInput(this.rl.line);
-
-		if (answered) {
-			message += pc.cyan(this.answer);
-		} else if (this.opt.transformer) {
-			message += this.opt.transformer(this.rl.line, this.answers, {});
-		}
-
-		let bottomContent = "";
-
-		if (error) {
-			bottomContent = pc.red(">> ") + error;
-		} else if (!answered) {
-			const maxLength = this.opt.maxLength(this.answers);
-			if (maxLength < Infinity) {
-				const lengthRemaining = maxLength - length;
-				const color = lengthRemaining <= 5 ? pc.red : lengthRemaining <= 10 ? pc.yellow : pc.gray;
-				bottomContent = color(`${lengthRemaining} characters left`);
-			}
-		}
-
-		this.screen.render(message, bottomContent);
-	}
-}
+export default InputCustomPrompt;

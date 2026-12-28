@@ -2,7 +2,6 @@
 import { parseArgs } from "node:util";
 
 import { prompter } from "@commitlint/prompt";
-import inquirer from "inquirer";
 import { x } from "tinyexec";
 
 main().catch((err) => {
@@ -27,7 +26,7 @@ function main() {
 				process.exit(1);
 			}
 		})
-		.then(() => prompter(inquirer, commit, { file }));
+		.then(() => prompter(undefined, commit, { file }));
 }
 
 function isStageEmpty() {
