@@ -37,12 +37,12 @@ Configure commitlint to use conventional config
 ::: code-group
 
 ```sh [Linux / macOS]
-echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.mjs
 ```
 
 ```sh [Windows]
 # Here we use the node command to avoid encoding issue on Windows.
-node -e "fs.writeFileSync('commitlint.config.js', process.argv[1])" "export default { extends: ['@commitlint/config-conventional'] };"
+node -e "fs.writeFileSync('commitlint.config.mjs', process.argv[1])" "export default { extends: ['@commitlint/config-conventional'] };"
 ```
 
 :::

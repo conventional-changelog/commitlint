@@ -6,7 +6,7 @@ commit prompt using commitlint.config.js
 
 ```sh
 npm install -g @commitlint/prompt-cli @commitlint/config-angular
-echo "export default {extends: ['@commitlint/config-angular']};" > commitlint.config.js
+echo "export default {extends: ['@commitlint/config-angular']};" > commitlint.config.mjs
 ```
 
 ```sh

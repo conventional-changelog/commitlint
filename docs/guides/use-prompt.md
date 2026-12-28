@@ -43,31 +43,31 @@
    ```sh [npm]
    npm install --save-dev @commitlint/cli @commitlint/config-conventional @commitlint/prompt-cli
 
-   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.mjs
    ```
 
    ```sh [yarn]
    yarn add --dev @commitlint/cli @commitlint/config-conventional @commitlint/prompt-cli
 
-   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.mjs
    ```
 
    ```sh [pnpm]
    pnpm add --save-dev @commitlint/cli @commitlint/config-conventional @commitlint/prompt-cli
 
-   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.mjs
    ```
 
    ```sh [bun]
    bun add --dev @commitlint/cli @commitlint/config-conventional @commitlint/prompt-cli
 
-   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.mjs
    ```
 
    ```sh [deno]
    deno add --dev npm:@commitlint/cli npm:@commitlint/config-conventional npm:@commitlint/prompt-cli
 
-   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+   echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.mjs
    ```
 
    :::
