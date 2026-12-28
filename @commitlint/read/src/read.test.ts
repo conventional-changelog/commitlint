@@ -126,6 +126,19 @@ test.each(["--skip", "--since"])("rejects %s without a value", async (option) =>
 	);
 });
 
+test("ignores extra spaces in gitLogArgs", async () => {
+	const cwd: string = await git.bootstrap();
+	for (const message of ["alpha", "beta", "gamma", "delta"]) {
+		await x("git", ["commit", "--allow-empty", "-m", message], { nodeOptions: { cwd } });
+	}
+
+	const actual = await read({ from: "HEAD~3", cwd, gitLogArgs: " --skip  2 " });
+	expect(actual).toEqual(["beta\n\n"]);
+	await expect(read({ cwd, gitLogArgs: "--skip " })).rejects.toThrow(
+		"--skip in gitLogArgs needs a value",
+	);
+});
+
 test("should only read the last commit", async () => {
 	const cwd: string = await git.bootstrap();
 
