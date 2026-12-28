@@ -127,6 +127,13 @@
         "allowedVersions": "<7"
       },
       {
+        "description": "Keep @inquirer/core on 12: 13 and later need Node ^22.22.2, above engines (>=22.18.0) and the stock Node of Ubuntu 26.04 (22.22.1) (#5264). Lift with the Node floor.",
+        "matchDepNames": [
+          "@inquirer/core"
+        ],
+        "allowedVersions": "<13"
+      },
+      {
         "description": "Keep @types/node, the Node of the tooling (.mise.toml, setup-node) and the container image on the oldest Node major in engines. The types then offer no APIs that the minimum Node lacks, and releases and the image run on a supported Node. Matched by depName: setup-node's packageName is actions/node-versions. Raise the cap together with engines.",
         "matchDepNames": [
           "@types/node",
