@@ -274,16 +274,6 @@ importers:
         specifier: workspace:^
         version: link:../../@packages/utils
 
-  '@alias/commitlint-config-conventional':
-    dependencies:
-      '@commitlint/config-conventional':
-        specifier: workspace:^
-        version: link:../../@commitlint/config-conventional
-    devDependencies:
-      '@commitlint/utils':
-        specifier: workspace:^
-        version: link:../../@packages/utils
-
   '@alias/commitlint-config-lerna-scopes':
     dependencies:
       '@commitlint/config-lerna-scopes':
