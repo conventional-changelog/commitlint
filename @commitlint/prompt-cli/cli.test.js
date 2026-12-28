@@ -127,3 +127,13 @@ test("should commit and exit 0 when git commit succeeds", async () => {
 	const log = await x("git", ["log", "-1", "--format=%s"], { nodeOptions: { cwd } });
 	expect(log.stdout.trim()).toBe("feat: add a feature");
 }, 10000);
+
+test("should exit 130 without committing when stdin closes before the first answer", async () => {
+	const cwd = await git.bootstrap();
+	await stage(cwd);
+	const before = await x("git", ["rev-list", "--count", "HEAD"], { nodeOptions: { cwd } });
+	const actual = await cli([], { cwd })("");
+	const after = await x("git", ["rev-list", "--count", "HEAD"], { nodeOptions: { cwd } });
+	expect(actual.exitCode).toBe(130);
+	expect(after.stdout.trim()).toBe(before.stdout.trim());
+}, 10000);

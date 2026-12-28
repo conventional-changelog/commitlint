@@ -1,22 +1,27 @@
 import load from "@commitlint/load";
 import type { LoadOptions } from "@commitlint/types";
-import type { DistinctQuestion, PromptModule } from "inquirer";
+import { ExitPromptError } from "@inquirer/core";
 
 import format from "./library/format.js";
 import getPrompt from "./library/get-prompt.js";
 import settings from "./settings.js";
 import type { InputSetting, Result } from "./library/types.js";
 import { getHasName, getMaxLength, getRules } from "./library/utils.js";
-import InputCustomPrompt from "./inquirer/InputCustomPrompt.js";
+import InputCustomPrompt, { type InputCustomConfig } from "./inquirer/InputCustomPrompt.js";
+
+export type PromptRunner = (config: InputCustomConfig) => Promise<string>;
 
 /**
  * Get user input by interactive prompt based on
  * conventional-changelog-lint rules.
- * @param prompter
  * @param options where to load the commitlint config from
+ * @param promptRunner prompt implementation to execute each question
  * @return commit message
  */
-export async function input(prompter: PromptModule, options: LoadOptions = {}): Promise<string> {
+export async function input(
+	options: LoadOptions = {},
+	promptRunner: PromptRunner = InputCustomPrompt,
+): Promise<string> {
 	const { rules } = await load({}, options);
 	const parts = ["type", "scope", "subject", "body", "footer"] as const;
 	const headerParts = ["type", "scope", "subject"];
@@ -25,26 +30,30 @@ export async function input(prompter: PromptModule, options: LoadOptions = {}): 
 	const maxLength = getMaxLength(headerLengthRule);
 
 	try {
-		const questions: DistinctQuestion<Result>[] = [];
-		prompter.registerPrompt("input-custom", InputCustomPrompt);
+		const results: Result = {};
 
-		for (const input of parts) {
-			const inputSetting: InputSetting = settings[input];
-			const inputRules = getRules(input, rules);
-			if (headerParts.includes(input) && maxLength < Infinity) {
+		for (const part of parts) {
+			const inputSetting: InputSetting = settings[part];
+			const inputRules = getRules(part, rules);
+			if (headerParts.includes(part) && maxLength < Infinity) {
 				inputSetting.header = {
 					length: maxLength,
 				};
 			}
-			const question = getPrompt(input, inputRules, inputSetting);
+			const question = getPrompt(part, inputRules, inputSetting);
 			if (question) {
-				questions.push(question);
+				results[part] = await promptRunner({
+					...question,
+					answers: { ...results },
+				});
 			}
 		}
 
-		const results = await prompter<Result>(questions);
 		return format(results);
 	} catch (err) {
+		if (err instanceof ExitPromptError) {
+			throw err;
+		}
 		console.error(err);
 		return "";
 	}

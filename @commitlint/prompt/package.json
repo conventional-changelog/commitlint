@@ -34,17 +34,16 @@
     "@commitlint/ensure": "workspace:^",
     "@commitlint/load": "workspace:^",
     "@commitlint/types": "workspace:^",
-    "inquirer": "^9.2.15",
+    "@inquirer/core": "^12.0.6",
     "picocolors": "^1.1.1"
   },
   "devDependencies": {
     "@commitlint/config-angular": "workspace:^",
     "@commitlint/types": "workspace:^",
     "@commitlint/utils": "workspace:^",
-    "@types/inquirer": "^9.0.7",
+    "@inquirer/testing": "^4.0.5",
     "@types/node": "^22.0.0",
-    "commitizen": "^6.0.0",
-    "rxjs": "^7.5.5"
+    "commitizen": "^6.0.0"
   },
   "config": {
     "commitizen": {
