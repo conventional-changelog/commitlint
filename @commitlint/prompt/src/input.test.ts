@@ -98,6 +98,26 @@ test("should rethrow ExitPromptError when cancelled", async () => {
 	await expect(input({}, prompt)).rejects.toThrow(ExitPromptError);
 });
 
+test.each(["cli,prompt", "cli, prompt", "cli/prompt", "cli\\prompt"])(
+	"should allow multiple scopes %j when scope-enum is configured",
+	async (scope) => {
+		testConfig.rules["scope-enum"] = [2, "always", ["cli", "core", "prompt"]];
+		try {
+			const prompt = stub({
+				type: "fix",
+				scope,
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			});
+			const message = await input({}, prompt);
+			expect(message).toEqual(`fix(${scope}): subject\n\nbody\n\nfooter`);
+		} finally {
+			delete testConfig.rules["scope-enum"];
+		}
+	},
+);
+
 function stub(answers: Record<string, string>): PromptRunner {
 	return async (promptConfig: InputCustomConfig): Promise<string> => {
 		const answer = answers[promptConfig.name];

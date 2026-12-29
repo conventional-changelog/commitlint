@@ -86,3 +86,52 @@ test("rejects with ExitPromptError when non-TTY input closes while idle", async 
 
 	await expect(answer).rejects.toThrow(ExitPromptError);
 });
+
+test.each([
+	["cli,pr", "cli,prompt"],
+	["cli, pr", "cli, prompt"],
+	["cli/pr", "cli/prompt"],
+	["cli\\pr", "cli\\prompt"],
+	["cli,prompt,co", "cli,prompt,core"],
+])("tab completes the last scope segment for %j -> %j", async (typed, expected) => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "cli" }, { value: "core" }, { value: "prompt" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type(typed);
+	events.keypress("tab");
+
+	expect(getScreen()).toContain(expected);
+
+	events.keypress("enter");
+	expect(await answer).toBe(expected);
+});
+
+test("tab completes second scope segment and clears previous error", async () => {
+	const { answer, events, getScreen, nextRender } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "cli" }, { value: "prompt" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+		validate: (value: string) =>
+			value === "cli,prompt" ? true : "scope must be one of cli, prompt.",
+	});
+
+	events.type("cli,pr");
+	events.keypress("enter");
+	await nextRender();
+
+	expect(getScreen()).toContain("scope must be one of cli, prompt.");
+
+	events.keypress("tab");
+	expect(getScreen()).toContain("cli,prompt");
+	expect(getScreen()).not.toContain("scope must be one of cli, prompt.");
+
+	events.keypress("enter");
+	expect(await answer).toBe("cli,prompt");
+});
