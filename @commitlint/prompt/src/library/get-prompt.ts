@@ -1,5 +1,5 @@
 import pc from "picocolors";
-import type { InputCustomConfig } from "../inquirer/InputCustomPrompt.js";
+import { buildDelimiterPattern, type InputCustomConfig } from "../inquirer/InputCustomPrompt.js";
 
 import type { InputSetting, RuleEntry, Result, ResultPart } from "./types.js";
 
@@ -17,6 +17,7 @@ import {
 } from "./utils.js";
 
 const EOL = "\n";
+const SCOPE_DELIMITERS = ["/", "\\", ","];
 
 /**
  * Get a cli prompt based on rule configuration
@@ -47,6 +48,7 @@ export default function getPrompt(
 	const inputMaxLength = getMaxLength(maxLengthRule);
 
 	const enumRule = rules.filter(getHasName("enum")).find(enumRuleIsActive);
+	const tabCompletionDelimiters = type === "scope" ? SCOPE_DELIMITERS : undefined;
 
 	const tabCompletion = enumRule
 		? enumRule[1][2].map((enumerable) => {
@@ -85,11 +87,19 @@ export default function getPrompt(
 
 			const tabValues = tabCompletion.map((item) => item.value);
 			if (input.length > 0 && tabValues.length > 0 && !tabValues.includes(input)) {
-				return `⚠ ${pc.bold(type)} must be one of ${tabValues.join(", ")}.`;
+				const isValidMultiple =
+					tabCompletionDelimiters !== undefined &&
+					input
+						.split(buildDelimiterPattern(tabCompletionDelimiters))
+						.every((segment) => tabValues.includes(segment));
+				if (!isValidMultiple) {
+					return `⚠ ${pc.bold(type)} must be one of ${tabValues.join(", ")}.`;
+				}
 			}
 			return true;
 		},
 		tabCompletion,
+		tabCompletionDelimiters,
 		log(answers?: Result) {
 			let prefix =
 				`${pc.white("Please enter a")} ${pc.bold(type)}: ${meta({

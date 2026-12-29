@@ -118,6 +118,50 @@ test.each(["cli,prompt", "cli, prompt", "cli/prompt", "cli\\prompt"])(
 	},
 );
 
+test.each(["cli,invalid", "cli,"])(
+	"should reject invalid multiple scope %j when scope-enum is configured",
+	async (scope) => {
+		const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+		testConfig.rules["scope-enum"] = [2, "always", ["cli", "core", "prompt"]];
+		try {
+			const prompt = stub({
+				type: "fix",
+				scope,
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			});
+			const message = await input({}, prompt);
+			expect(message).toEqual("");
+			expect(spy).toHaveBeenCalledTimes(1);
+			expect(spy).toHaveBeenLastCalledWith(
+				new Error(`⚠ ${pc.bold("scope")} must be one of cli, core, prompt.`),
+			);
+		} finally {
+			delete testConfig.rules["scope-enum"];
+			spy.mockRestore();
+		}
+	},
+);
+
+test("should still reject multiple values for type", async () => {
+	const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+	try {
+		const prompt = stub({
+			type: "feat,fix",
+			scope: "cli",
+			subject: "subject",
+			body: "body",
+			footer: "footer",
+		});
+		const message = await input({}, prompt);
+		expect(message).toEqual("");
+		expect(spy).toHaveBeenCalledTimes(1);
+	} finally {
+		spy.mockRestore();
+	}
+});
+
 function stub(answers: Record<string, string>): PromptRunner {
 	return async (promptConfig: InputCustomConfig): Promise<string> => {
 		const answer = answers[promptConfig.name];
