@@ -112,7 +112,7 @@ const rawPrompt = createPrompt<string, InternalInputCustomConfig>((config, done)
 				const fullMatch = tabCompletion.find((item) => item.startsWith(line) && item !== line);
 				if (fullMatch) {
 					line = fullMatch;
-				} else if (config.tabCompletionDelimiters?.length) {
+				} else if (!tabCompletion.includes(line) && config.tabCompletionDelimiters?.length) {
 					const pattern = buildDelimiterPattern(config.tabCompletionDelimiters, "g");
 					let lastEnd = 0;
 					for (const match of line.matchAll(pattern)) {

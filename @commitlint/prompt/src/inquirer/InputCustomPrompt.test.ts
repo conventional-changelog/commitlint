@@ -171,3 +171,22 @@ test("tab advances an exact match that is a prefix of another option", async () 
 	events.keypress("enter");
 	expect(await answer).toBe("core-utils");
 });
+
+test("tab keeps an exact scope containing a delimiter instead of completing its last segment", async () => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "ui/button" }, { value: "button-utils" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type("ui/button");
+	events.keypress("tab");
+
+	expect(getScreen()).toContain("ui/button");
+	expect(getScreen()).not.toContain("ui/button-utils");
+
+	events.keypress("enter");
+	expect(await answer).toBe("ui/button");
+});
