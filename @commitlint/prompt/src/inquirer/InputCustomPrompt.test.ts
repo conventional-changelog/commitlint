@@ -86,3 +86,107 @@ test("rejects with ExitPromptError when non-TTY input closes while idle", async 
 
 	await expect(answer).rejects.toThrow(ExitPromptError);
 });
+
+test.each([
+	["cli,pr", "cli,prompt"],
+	["cli, pr", "cli, prompt"],
+	["cli/pr", "cli/prompt"],
+	["cli\\pr", "cli\\prompt"],
+	["cli,prompt,co", "cli,prompt,core"],
+])("tab completes the last scope segment for %j -> %j", async (typed, expected) => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "cli" }, { value: "core" }, { value: "prompt" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type(typed);
+	events.keypress("tab");
+
+	expect(getScreen()).toContain(expected);
+
+	events.keypress("enter");
+	expect(await answer).toBe(expected);
+});
+
+test("tab completes second scope segment and clears previous error", async () => {
+	const { answer, events, getScreen, nextRender } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "cli" }, { value: "prompt" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+		validate: (value: string) =>
+			value === "cli,prompt" ? true : "scope must be one of cli, prompt.",
+	});
+
+	events.type("cli,pr");
+	events.keypress("enter");
+	await nextRender();
+
+	expect(getScreen()).toContain("scope must be one of cli, prompt.");
+
+	events.keypress("tab");
+	expect(getScreen()).toContain("cli,prompt");
+	expect(getScreen()).not.toContain("scope must be one of cli, prompt.");
+
+	events.keypress("enter");
+	expect(await answer).toBe("cli,prompt");
+});
+
+test("tab completes a scope that contains a delimiter before splitting", async () => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "ui/button" }, { value: "badge" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type("ui/b");
+	events.keypress("tab");
+
+	expect(getScreen()).toContain("ui/button");
+
+	events.keypress("enter");
+	expect(await answer).toBe("ui/button");
+});
+
+test("tab advances an exact match that is a prefix of another option", async () => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "core" }, { value: "core-utils" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type("core");
+	events.keypress("tab");
+
+	expect(getScreen()).toContain("core-utils");
+
+	events.keypress("enter");
+	expect(await answer).toBe("core-utils");
+});
+
+test("tab keeps an exact scope containing a delimiter instead of completing its last segment", async () => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "ui/button" }, { value: "button-utils" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type("ui/button");
+	events.keypress("tab");
+
+	expect(getScreen()).toContain("ui/button");
+	expect(getScreen()).not.toContain("ui/button-utils");
+
+	events.keypress("enter");
+	expect(await answer).toBe("ui/button");
+});

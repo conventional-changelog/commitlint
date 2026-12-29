@@ -98,6 +98,128 @@ test("should rethrow ExitPromptError when cancelled", async () => {
 	await expect(input({}, prompt)).rejects.toThrow(ExitPromptError);
 });
 
+test.each(["cli,prompt", "cli, prompt", "cli/prompt", "cli\\prompt"])(
+	"should allow multiple scopes %j when scope-enum is configured",
+	async (scope) => {
+		testConfig.rules["scope-enum"] = [2, "always", ["cli", "core", "prompt"]];
+		try {
+			const prompt = stub({
+				type: "fix",
+				scope,
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			});
+			const message = await input({}, prompt);
+			expect(message).toEqual(`fix(${scope}): subject\n\nbody\n\nfooter`);
+		} finally {
+			delete testConfig.rules["scope-enum"];
+		}
+	},
+);
+
+test.each(["cli,invalid", "cli,"])(
+	"should reject invalid multiple scope %j when scope-enum is configured",
+	async (scope) => {
+		const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+		testConfig.rules["scope-enum"] = [2, "always", ["cli", "core", "prompt"]];
+		try {
+			const prompt = stub({
+				type: "fix",
+				scope,
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			});
+			const message = await input({}, prompt);
+			expect(message).toEqual("");
+			expect(spy).toHaveBeenCalledTimes(1);
+			expect(spy).toHaveBeenLastCalledWith(
+				new Error(`⚠ ${pc.bold("scope")} must be one of cli, core, prompt.`),
+			);
+		} finally {
+			delete testConfig.rules["scope-enum"];
+			spy.mockRestore();
+		}
+	},
+);
+
+test("should still reject multiple values for type", async () => {
+	const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+	try {
+		const prompt = stub({
+			type: "feat,fix",
+			scope: "cli",
+			subject: "subject",
+			body: "body",
+			footer: "footer",
+		});
+		const message = await input({}, prompt);
+		expect(message).toEqual("");
+		expect(spy).toHaveBeenCalledTimes(1);
+	} finally {
+		spy.mockRestore();
+	}
+});
+
+test("should respect scope-delimiter-style when validating multiple scopes", async () => {
+	const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+	testConfig.rules["scope-enum"] = [2, "always", ["cli", "core", "prompt"]];
+	testConfig.rules["scope-delimiter-style"] = [2, "always", [","]];
+	try {
+		const rejected = await input(
+			{},
+			stub({
+				type: "fix",
+				scope: "cli/prompt",
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			}),
+		);
+		expect(rejected).toEqual("");
+		expect(spy).toHaveBeenCalledTimes(1);
+
+		const accepted = await input(
+			{},
+			stub({
+				type: "fix",
+				scope: "cli,prompt",
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			}),
+		);
+		expect(accepted).toEqual("fix(cli,prompt): subject\n\nbody\n\nfooter");
+	} finally {
+		delete testConfig.rules["scope-enum"];
+		delete testConfig.rules["scope-delimiter-style"];
+		spy.mockRestore();
+	}
+});
+
+test("should apply scope-case to each scope segment without changing delimiters", async () => {
+	const previousScopeCase = testConfig.rules["scope-case"];
+	testConfig.rules["scope-case"] = [2, "always", "kebab-case"];
+	let transformed = "";
+	try {
+		await input({}, async (promptConfig: InputCustomConfig) => {
+			if (promptConfig.name === "scope" && promptConfig.transformer) {
+				transformed = promptConfig.transformer("a,core", promptConfig.answers, {});
+				return "a,core";
+			}
+			return promptConfig.forceLeadingBlankFn(promptConfig.name === "type" ? "fix" : "text");
+		});
+		expect(transformed).toBe("a,core");
+	} finally {
+		if (previousScopeCase === undefined) {
+			delete testConfig.rules["scope-case"];
+		} else {
+			testConfig.rules["scope-case"] = previousScopeCase;
+		}
+	}
+});
+
 function stub(answers: Record<string, string>): PromptRunner {
 	return async (promptConfig: InputCustomConfig): Promise<string> => {
 		const answer = answers[promptConfig.name];

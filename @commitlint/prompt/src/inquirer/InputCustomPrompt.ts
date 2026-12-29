@@ -26,11 +26,19 @@ export interface InputCustomConfig {
 	answers?: Result;
 	log?(answers?: Result): string;
 	tabCompletion?: InputCustomCompletionOption[];
+	tabCompletionDelimiters?: string[];
 	maxLength(answers?: Result): number;
 	forceLeadingBlankFn(input: string): string;
 	validate?(input: string, answers?: Result): boolean | string | Promise<boolean | string>;
 	filter?(input: string, answers?: Result): string;
 	transformer?(value: string, answers?: Result, options?: Record<string, unknown>): string;
+}
+
+export function buildDelimiterPattern(delimiters: string[], flags = ""): RegExp {
+	const patterns = delimiters.map((delimiter) =>
+		delimiter === "," ? ", ?" : delimiter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+	);
+	return new RegExp(patterns.join("|"), flags);
 }
 
 interface InternalInputCustomConfig extends InputCustomConfig {
@@ -101,10 +109,26 @@ const rawPrompt = createPrompt<string, InternalInputCustomConfig>((config, done)
 		} else if (isTabKey(key) && tabCompletion.length > 0) {
 			let line = value.trim();
 			if (line.length > 0) {
-				for (const item of tabCompletion) {
-					if (item.startsWith(line) && item !== line) {
-						line = item;
-						break;
+				const fullMatch = tabCompletion.find((item) => item.startsWith(line) && item !== line);
+				if (fullMatch) {
+					line = fullMatch;
+				} else if (!tabCompletion.includes(line) && config.tabCompletionDelimiters?.length) {
+					const pattern = buildDelimiterPattern(config.tabCompletionDelimiters, "g");
+					let lastEnd = 0;
+					for (const match of line.matchAll(pattern)) {
+						lastEnd = (match.index ?? 0) + match[0].length;
+					}
+					if (lastEnd > 0) {
+						const prefix = line.slice(0, lastEnd);
+						const segment = line.slice(lastEnd);
+						if (segment.length > 0) {
+							const segmentMatch = tabCompletion.find(
+								(item) => item.startsWith(segment) && item !== segment,
+							);
+							if (segmentMatch) {
+								line = prefix + segmentMatch;
+							}
+						}
 					}
 				}
 			}
