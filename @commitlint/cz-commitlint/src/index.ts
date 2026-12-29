@@ -6,7 +6,7 @@ import process from "./Process.js";
 type Commit = (message: string) => void;
 /**
  * Entry point for commitizen
- * @param  inquirerIns instance passed by commitizen, unused
+ * @param inquirerIns inquirer instance passed by commitizen, used to run the prompts
  * @param commit callback to execute with complete commit message
  * @return {void}
  */
