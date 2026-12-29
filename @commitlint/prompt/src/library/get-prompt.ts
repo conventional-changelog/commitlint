@@ -19,6 +19,20 @@ import {
 const EOL = "\n";
 const SCOPE_DELIMITERS = ["/", "\\", ","];
 
+function getScopeDelimiters(rules: RuleEntry[]): string[] {
+	const delimiterStyleRule = rules.find(getHasName("delimiter-style"));
+	if (
+		delimiterStyleRule &&
+		ruleIsActive(delimiterStyleRule) &&
+		ruleIsApplicable(delimiterStyleRule) &&
+		Array.isArray(delimiterStyleRule[1][2]) &&
+		delimiterStyleRule[1][2].length > 0
+	) {
+		return delimiterStyleRule[1][2];
+	}
+	return SCOPE_DELIMITERS;
+}
+
 /**
  * Get a cli prompt based on rule configuration
  * @param type type of the data to gather
@@ -48,7 +62,7 @@ export default function getPrompt(
 	const inputMaxLength = getMaxLength(maxLengthRule);
 
 	const enumRule = rules.filter(getHasName("enum")).find(enumRuleIsActive);
-	const tabCompletionDelimiters = type === "scope" ? SCOPE_DELIMITERS : undefined;
+	const tabCompletionDelimiters = type === "scope" ? getScopeDelimiters(rules) : undefined;
 
 	const tabCompletion = enumRule
 		? enumRule[1][2].map((enumerable) => {
@@ -120,7 +134,18 @@ export default function getPrompt(
 		},
 		maxLength,
 		transformer(value: string) {
-			return forceCaseFn(value);
+			if (!tabCompletionDelimiters) {
+				return forceCaseFn(value);
+			}
+			const pattern = buildDelimiterPattern(tabCompletionDelimiters, "g");
+			let result = "";
+			let lastIndex = 0;
+			for (const match of value.matchAll(pattern)) {
+				const index = match.index ?? 0;
+				result += forceCaseFn(value.slice(lastIndex, index)) + match[0];
+				lastIndex = index + match[0].length;
+			}
+			return result + forceCaseFn(value.slice(lastIndex));
 		},
 		forceLeadingBlankFn,
 	};

@@ -108,23 +108,26 @@ const rawPrompt = createPrompt<string, InternalInputCustomConfig>((config, done)
 			}
 		} else if (isTabKey(key) && tabCompletion.length > 0) {
 			let line = value.trim();
-			if (line.length > 0 && !tabCompletion.includes(line)) {
-				let prefix = "";
-				let segment = line;
-				if (config.tabCompletionDelimiters?.length) {
+			if (line.length > 0) {
+				const fullMatch = tabCompletion.find((item) => item.startsWith(line) && item !== line);
+				if (fullMatch) {
+					line = fullMatch;
+				} else if (config.tabCompletionDelimiters?.length) {
 					const pattern = buildDelimiterPattern(config.tabCompletionDelimiters, "g");
 					let lastEnd = 0;
 					for (const match of line.matchAll(pattern)) {
 						lastEnd = (match.index ?? 0) + match[0].length;
 					}
-					prefix = line.slice(0, lastEnd);
-					segment = line.slice(lastEnd);
-				}
-				if (segment.length > 0) {
-					for (const item of tabCompletion) {
-						if (item.startsWith(segment) && item !== segment) {
-							line = prefix + item;
-							break;
+					if (lastEnd > 0) {
+						const prefix = line.slice(0, lastEnd);
+						const segment = line.slice(lastEnd);
+						if (segment.length > 0) {
+							const segmentMatch = tabCompletion.find(
+								(item) => item.startsWith(segment) && item !== segment,
+							);
+							if (segmentMatch) {
+								line = prefix + segmentMatch;
+							}
 						}
 					}
 				}
