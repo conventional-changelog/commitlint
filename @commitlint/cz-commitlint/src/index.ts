@@ -1,5 +1,5 @@
 import load from "@commitlint/load";
-import type { PromptAnswers, PromptQuestion } from "./types.js";
+import type { Answers, DistinctQuestion } from "inquirer";
 
 import process from "./Process.js";
 
@@ -12,7 +12,7 @@ type Commit = (message: string) => void;
  */
 export function prompter(
 	inquirerIns: {
-		prompt(questions: PromptQuestion[]): Promise<PromptAnswers>;
+		prompt(questions: DistinctQuestion[]): Promise<Answers>;
 	},
 	commit: Commit,
 ): void {

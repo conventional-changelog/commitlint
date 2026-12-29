@@ -1,5 +1,5 @@
 import { QualifiedRules, UserPromptConfig } from "@commitlint/types";
-import type { PromptAnswers, PromptQuestion } from "./types.js";
+import type { Answers, DistinctQuestion } from "inquirer";
 
 import {
 	combineCommitMessage as combineBody,
@@ -20,7 +20,7 @@ export default async function (
 	rules: QualifiedRules,
 	prompts: UserPromptConfig,
 	inquirer: {
-		prompt(questions: PromptQuestion[]): Promise<PromptAnswers>;
+		prompt(questions: DistinctQuestion[]): Promise<Answers>;
 	},
 ): Promise<string> {
 	setRules(rules);

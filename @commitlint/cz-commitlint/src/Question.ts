@@ -1,26 +1,22 @@
 import { PromptMessages, PromptName } from "@commitlint/types";
 import pc from "picocolors";
-import inquirer from "inquirer";
+import inquirer, { Answers, ChoiceCollection, DistinctQuestion } from "inquirer";
 
-import { PromptAnswers, PromptQuestion } from "./types.js";
 import { CaseFn } from "./utils/case-fn.js";
 import { FullStopFn } from "./utils/full-stop-fn.js";
 
 export type QuestionConfig = {
-	enumList?: Array<
-		| string
-		| {
-				name: string;
-				value: string;
-		  }
-	> | null;
 	title: string;
 	messages: PromptMessages;
 	maxLength?: number;
 	minLength?: number;
 	defaultValue?: string;
-	when?: PromptQuestion["when"];
+	when?: DistinctQuestion["when"];
 	skip?: boolean;
+	enumList?: ChoiceCollection<{
+		name: string;
+		value: string;
+	}> | null;
 	multipleValueDelimiters?: RegExp;
 	multipleSelectDefaultDelimiter?: string;
 	fullStopFn?: FullStopFn;
@@ -28,7 +24,7 @@ export type QuestionConfig = {
 };
 
 export default class Question {
-	private _question: Readonly<PromptQuestion>;
+	private _question: Readonly<DistinctQuestion>;
 	private messages: PromptMessages;
 	private skip: boolean;
 	private _maxLength: number;
@@ -72,7 +68,7 @@ export default class Question {
 
 		if (enumList && Array.isArray(enumList)) {
 			this._question = {
-				type: multipleSelectDefaultDelimiter ? "checkbox" : "select",
+				type: multipleSelectDefaultDelimiter ? "checkbox" : "list",
 				choices: skip
 					? [
 							...enumList,
@@ -109,7 +105,7 @@ export default class Question {
 		return this.messages[key] ?? "";
 	}
 
-	get question(): Readonly<PromptQuestion> {
+	get question(): Readonly<DistinctQuestion> {
 		return this._question;
 	}
 
@@ -129,7 +125,7 @@ export default class Question {
 		this._minLength = minLength;
 	}
 
-	protected beforeQuestionStart(_answers: PromptAnswers): void {
+	protected beforeQuestionStart(_answers: Answers): void {
 		return;
 	}
 
@@ -176,7 +172,7 @@ export default class Question {
 		return this.fullStopFn(toCased);
 	}
 
-	protected transformer(input: string, _answers: PromptAnswers): string {
+	protected transformer(input: string, _answers: Answers): string {
 		const output = this.filter(input);
 
 		if (this.maxLength === Infinity && this.minLength === 0) {
@@ -187,7 +183,7 @@ export default class Question {
 		return color("(" + output.length + ") " + output);
 	}
 
-	protected decorateMessage(_answers: PromptAnswers): string {
+	protected decorateMessage(_answers: Answers): string {
 		if (this.beforeQuestionStart) {
 			this.beforeQuestionStart(_answers);
 		}
