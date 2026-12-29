@@ -1,5 +1,5 @@
 import pc from "picocolors";
-import type { InputCustomOptions } from "inquirer";
+import type { InputCustomConfig } from "../inquirer/InputCustomPrompt.js";
 
 import type { InputSetting, RuleEntry, Result, ResultPart } from "./types.js";
 
@@ -29,7 +29,7 @@ export default function getPrompt(
 	type: ResultPart,
 	rules: RuleEntry[] = [],
 	settings: InputSetting = {},
-): InputCustomOptions<Result> | null {
+): InputCustomConfig | null {
 	const emptyRule = rules.filter(getHasName("empty")).find(ruleIsActive);
 
 	const mustBeEmpty = emptyRule ? ruleIsApplicable(emptyRule) : false;
@@ -72,7 +72,6 @@ export default function getPrompt(
 	};
 
 	return {
-		type: "input-custom",
 		name: type,
 		message: `${type}:`,
 		validate(input, answers) {

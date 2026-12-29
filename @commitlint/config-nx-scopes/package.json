@@ -1,6 +1,6 @@
 {
   "name": "@commitlint/config-nx-scopes",
-  "version": "21.2.0",
+  "version": "21.3.0",
   "gitHead": "e82f05a737626bb69979d14564f5ff601997f679",
   "description": "Shareable commitlint config enforcing nx project names as scopes",
   "keywords": [
@@ -21,7 +21,8 @@
     "directory": "@commitlint/config-nx-scopes"
   },
   "files": [
-    "index.js"
+    "index.js",
+    "project-graph.js"
   ],
   "type": "module",
   "main": "index.js",
@@ -45,6 +46,6 @@
     }
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   }
 }

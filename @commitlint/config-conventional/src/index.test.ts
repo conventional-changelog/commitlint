@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import lint from "@commitlint/lint";
+import { RuleConfigSeverity } from "@commitlint/types";
 
 import config from "./index.js";
 
@@ -13,9 +14,9 @@ const dynamicImport = async (id: string) => {
 	return ("default" in imported && imported.default) || imported;
 };
 
-const commitLint = async (message: string) => {
+const commitLint = async (message: string, customRules: Parameters<typeof lint>[1] = rules) => {
 	const preset = await (await dynamicImport(parserPreset))();
-	return lint(message, rules, {
+	return lint(message, customRules, {
 		parserOpts: preset.parser || preset.parserOpts,
 	});
 };
@@ -32,6 +33,7 @@ const messages = {
 	],
 	invalidSubjectEmpty: "fix:",
 	invalidSubjectFullStop: "fix: some message.",
+	invalidHeaderBreakingChange: "BREAKING CHANGE: drop node 18",
 	invalidHeaderMaxLength:
 		"fix: some message that is way too long and breaks the line max-length by several characters since the max is 100",
 	warningFooterLeadingBlank: "fix: some message\n\nbody\nBREAKING CHANGE: It will be significant",
@@ -70,12 +72,12 @@ const errors = {
 		name: "type-empty",
 		valid: false,
 	},
-	subjectCase: {
+	subjectCase: (matched: string) => ({
 		level: 2,
-		message: "subject must not be sentence-case, start-case, pascal-case, upper-case",
+		message: `subject must not be ${matched}`,
 		name: "subject-case",
 		valid: false,
-	},
+	}),
 	subjectEmpty: {
 		level: 2,
 		message: "subject may not be empty",
@@ -86,6 +88,13 @@ const errors = {
 		level: 2,
 		message: "subject may not end with full stop",
 		name: "subject-full-stop",
+		valid: false,
+	},
+	headerBreakingChange: {
+		level: 2,
+		message:
+			"header must not start with BREAKING CHANGE; mark breaking changes with ! after the type or a BREAKING CHANGE footer",
+		name: "header-breaking-change",
 		valid: false,
 	},
 	headerMaxLength: {
@@ -145,13 +154,22 @@ test("type-empty", async () => {
 });
 
 test("subject-case", async () => {
+	// One entry per `messages.invalidSubjectCases` input: the configured cases
+	// that the subject matches, which is what the failure message reports.
+	const matched = [
+		"sentence-case",
+		"sentence-case, start-case",
+		"sentence-case, pascal-case",
+		"sentence-case, start-case, upper-case",
+	];
+
 	const invalidInputs = await Promise.all(
 		messages.invalidSubjectCases.map((invalidInput) => commitLint(invalidInput)),
 	);
 
-	invalidInputs.forEach((result) => {
+	invalidInputs.forEach((result, index) => {
 		expect(result.valid).toBe(false);
-		expect(result.errors).toEqual([errors.subjectCase]);
+		expect(result.errors).toEqual([errors.subjectCase(matched[index])]);
 	});
 });
 
@@ -167,6 +185,17 @@ test("subject-full-stop", async () => {
 
 	expect(result.valid).toBe(false);
 	expect(result.errors).toEqual([errors.subjectFullStop]);
+});
+
+test("header-breaking-change", async () => {
+	const result = await commitLint(messages.invalidHeaderBreakingChange);
+
+	expect(result.valid).toBe(false);
+	expect(result.errors).toEqual([
+		errors.headerBreakingChange,
+		errors.subjectEmpty,
+		errors.typeEmpty,
+	]);
 });
 
 test("header-max-length", async () => {
@@ -212,4 +241,28 @@ test("valid messages", async () => {
 		expect(result.errors).toEqual([]);
 		expect(result.warnings).toEqual([]);
 	});
+});
+
+test("non-ASCII type from the issue config", async () => {
+	// the rules of https://github.com/conventional-changelog/commitlint/issues/2674
+	const issueRules = {
+		...rules,
+		"type-case": [RuleConfigSeverity.Disabled],
+		"subject-case": [RuleConfigSeverity.Disabled],
+		"type-enum": [
+			RuleConfigSeverity.Error,
+			"always",
+			[...rules["type-enum"][2], "构建", "功能", "修复"],
+		],
+	} as Parameters<typeof lint>[1];
+
+	const actual = await commitLint("功能:  new feature", issueRules);
+
+	expect(actual.valid).toBe(true);
+	expect(actual.errors).toEqual([]);
+
+	const rejected = await commitLint("功能:  new feature");
+
+	expect(rejected.valid).toBe(false);
+	expect(rejected.errors).toMatchObject([{ name: "type-enum" }]);
 });

@@ -3,6 +3,82 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.3.0](https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0) (2026-11-28)
+
+### Bug Fixes
+
+* **cli:** read core.commentChar from the --cwd repository in edit mode ([#5119](https://github.com/conventional-changelog/commitlint/issues/5119)) ([741f660](https://github.com/conventional-changelog/commitlint/commit/741f660e867e9b4f98642ab291ca198ae96e4771))
+* **cli:** read core.commentString and handle core.commentChar=auto in edit mode ([#5101](https://github.com/conventional-changelog/commitlint/issues/5101)) ([e0ca71c](https://github.com/conventional-changelog/commitlint/commit/e0ca71c808ad9cba2dfc052dfa50b2b31be84fd6))
+* **config-pnpm-scopes:** respect workspace exclusion patterns ([#5142](https://github.com/conventional-changelog/commitlint/issues/5142)) ([3816fbd](https://github.com/conventional-changelog/commitlint/commit/3816fbde802fe692518df136ab8a357f7cd4a83c))
+* **config-workspace-scopes:** read package patterns from workspace objects ([#5143](https://github.com/conventional-changelog/commitlint/issues/5143)) ([e487c9a](https://github.com/conventional-changelog/commitlint/commit/e487c9a7b8714beb9c0f1df726fc938f423acbad))
+* **cz-commitlint:** skip the breaking body when the body must be empty ([#5141](https://github.com/conventional-changelog/commitlint/issues/5141)) ([420186c](https://github.com/conventional-changelog/commitlint/commit/420186c40de1c016bcfcd7e9912483dd7a957e58))
+* **ensure:** don't treat apostrophes inside words as quotes in case checks ([#5140](https://github.com/conventional-changelog/commitlint/issues/5140)) ([381b0ae](https://github.com/conventional-changelog/commitlint/commit/381b0ae26ec4036ed2252eb64841651537fb4963))
+* **is-ignored:** only match merge commits on the first line ([#5117](https://github.com/conventional-changelog/commitlint/issues/5117)) ([8316b0b](https://github.com/conventional-changelog/commitlint/commit/8316b0b4b136c8890cd225c81f38d1a168b8e83e))
+* **lint:** preserve original spacing in commit message ([#5091](https://github.com/conventional-changelog/commitlint/issues/5091)) ([b0786f5](https://github.com/conventional-changelog/commitlint/commit/b0786f51202bd9776e559991c2188f5d12f21108))
+* **load:** keep every local plugin instead of only the last one ([#5114](https://github.com/conventional-changelog/commitlint/issues/5114)) ([6004cd2](https://github.com/conventional-changelog/commitlint/commit/6004cd2c55dfc11f5cfff4d8a454fbbcdb79dfcb))
+* **parse:** parse commit types in any script ([#5137](https://github.com/conventional-changelog/commitlint/issues/5137)) ([411e899](https://github.com/conventional-changelog/commitlint/commit/411e8998ca34bcdbae464cacc5563e873de85ae6)), closes [#2674](https://github.com/conventional-changelog/commitlint/issues/2674)
+* **read:** handle symlinked .git directories ([#5157](https://github.com/conventional-changelog/commitlint/issues/5157)) ([c3c08ed](https://github.com/conventional-changelog/commitlint/commit/c3c08ed862b6e5c85714cf9612f359349e70f896))
+* **read:** keep leading whitespace of the last commit message ([#5121](https://github.com/conventional-changelog/commitlint/issues/5121)) ([52ca546](https://github.com/conventional-changelog/commitlint/commit/52ca5460caba8c68ec56e123dbb4bddff9de1642))
+* **resolve-extends:** find presets installed with commitlint ([#5124](https://github.com/conventional-changelog/commitlint/issues/5124)) ([d360fa2](https://github.com/conventional-changelog/commitlint/commit/d360fa2021ec5ffa835f791329e00639fde35db8))
+* **rules:** check subject-case when the subject starts with whitespace ([#5103](https://github.com/conventional-changelog/commitlint/issues/5103)) ([3fa4b6c](https://github.com/conventional-changelog/commitlint/commit/3fa4b6c4d0b1a4917adcd262236b2de48ef26236))
+* **rules:** do not treat non-ASCII letters as scope delimiters ([#5120](https://github.com/conventional-changelog/commitlint/issues/5120)) ([8ae9a9f](https://github.com/conventional-changelog/commitlint/commit/8ae9a9f8b964db512358fe5b32bd5af668b129a8))
+* **rules:** improve signed-off-by compatibility with agent commits ([#5118](https://github.com/conventional-changelog/commitlint/issues/5118)) ([b8c9f19](https://github.com/conventional-changelog/commitlint/commit/b8c9f1913cd44fd7ccd60760f41021f028926516))
+* **rules:** match non-ASCII breaking types ([#5149](https://github.com/conventional-changelog/commitlint/issues/5149)) ([dcb50f1](https://github.com/conventional-changelog/commitlint/commit/dcb50f1fc2715f8759ff09700c4b17abcfa6efc7))
+* **rules:** reject explicit empty scopes with scope-empty always ([#5150](https://github.com/conventional-changelog/commitlint/issues/5150)) ([c25ab46](https://github.com/conventional-changelog/commitlint/commit/c25ab461823d57a84df8f74a737af1c9d4db5e13))
+* update vitest monorepo to ~5.1.0 ([#5097](https://github.com/conventional-changelog/commitlint/issues/5097)) ([cbce261](https://github.com/conventional-changelog/commitlint/commit/cbce2618bd25225d07538448de6cb3ec2ab043cc))
+
+### Features
+
+* **cli,read:** support filtering git log commits by path ([#5161](https://github.com/conventional-changelog/commitlint/issues/5161)) ([361f3d9](https://github.com/conventional-changelog/commitlint/commit/361f3d99bbeea52ce56d86efb5bf8e7d9e9f57d7))
+* **cz-commitlint:** follow references-empty in the footer prompt ([#5128](https://github.com/conventional-changelog/commitlint/issues/5128)) ([cc15f99](https://github.com/conventional-changelog/commitlint/commit/cc15f99c4e8d0e9691b25837dc38e6e0956fd822))
+* **ensure:** ignore email trailer lines in max-line-length ([#5160](https://github.com/conventional-changelog/commitlint/issues/5160)) ([1b8d329](https://github.com/conventional-changelog/commitlint/commit/1b8d3293cad79ed27c88eca59cbd07cf59b944d4))
+* **prompt-cli:** add --config to load a custom config file ([#5125](https://github.com/conventional-changelog/commitlint/issues/5125)) ([6a9e600](https://github.com/conventional-changelog/commitlint/commit/6a9e60057f47346838971e53545f29a96f6f5762))
+* **rules:** add header-breaking-change to reject BREAKING CHANGE in the header ([#5104](https://github.com/conventional-changelog/commitlint/issues/5104)) ([2229164](https://github.com/conventional-changelog/commitlint/commit/2229164b28a1e34b4ba6b7c6a735a6bbae206895))
+* **rules:** support per-type scopes in scope-enum ([#5126](https://github.com/conventional-changelog/commitlint/issues/5126)) ([f26bc52](https://github.com/conventional-changelog/commitlint/commit/f26bc5264c13dcebfaa351f30abbd6e30a679a5a))
+
+
+## [21.2.4](https://github.com/conventional-changelog/commitlint/compare/v21.2.3...v21.2.4) (2026-10-18)
+
+### Bug Fixes
+
+* **load:** replace config file arrays with seed arrays ([#5056](https://github.com/conventional-changelog/commitlint/issues/5056)) ([bedc10f](https://github.com/conventional-changelog/commitlint/commit/bedc10f907de3d9a771635e8f014d5ab22526734))
+* update dependency jsonc to v3 ([#5020](https://github.com/conventional-changelog/commitlint/issues/5020)) ([5a9d6a4](https://github.com/conventional-changelog/commitlint/commit/5a9d6a43e813ea74cf62c04e188b9417909b0b9f))
+
+### Performance Improvements
+
+* **load:** load typescript configs with jiti directly ([#5052](https://github.com/conventional-changelog/commitlint/issues/5052)) ([3103b86](https://github.com/conventional-changelog/commitlint/commit/3103b86c6f53f03430619a8c178e0c80a385dfcd))
+
+
+## [21.2.3](https://github.com/conventional-changelog/commitlint/compare/v21.2.2...v21.2.3) (2026-09-19)
+
+### Bug Fixes
+
+* **config-nx-scopes:** read scopes from the nx project graph ([#4957](https://github.com/conventional-changelog/commitlint/issues/4957)) ([013c358](https://github.com/conventional-changelog/commitlint/commit/013c3582e60ca9675fbc1e994cb6f28dd5e8403d))
+* **lint:** trim trailing whitespace off the message handed to ignore matchers ([#4960](https://github.com/conventional-changelog/commitlint/issues/4960)) ([a6f279b](https://github.com/conventional-changelog/commitlint/commit/a6f279b931bb4cf01d17a9ced48de5b9377172bd))
+* **load:** detect dynamic await support on node majors above 20 ([#4961](https://github.com/conventional-changelog/commitlint/issues/4961)) ([77df555](https://github.com/conventional-changelog/commitlint/commit/77df55532e77108714d7c0090f7f85a9b7b4a0af))
+* **load:** run the parser factory of scoped conventional-changelog presets ([#4968](https://github.com/conventional-changelog/commitlint/issues/4968)) ([a42b18c](https://github.com/conventional-changelog/commitlint/commit/a42b18c5cde5e70b39b636017b8dfbd7dfe890ca)), closes [#2488](https://github.com/conventional-changelog/commitlint/issues/2488)
+* **rules:** report the case that matched in case rule failure messages ([#4962](https://github.com/conventional-changelog/commitlint/issues/4962)) ([9f5f7bc](https://github.com/conventional-changelog/commitlint/commit/9f5f7bc0304f85f270097a4046da6d0509c44620))
+* **types:** correct breaking-change-exclamation-mark rule config type ([#4954](https://github.com/conventional-changelog/commitlint/issues/4954)) ([66f0ffb](https://github.com/conventional-changelog/commitlint/commit/66f0ffb2d2f2b8e5964b3774f7b7f6d964253f9e))
+* update vitest monorepo to v5 ([#4992](https://github.com/conventional-changelog/commitlint/issues/4992)) ([91fb534](https://github.com/conventional-changelog/commitlint/commit/91fb534b8c9a1016ea4614f522a79a69977c52e4)), closes [vitest-dev/vitest#10222](https://github.com/vitest-dev/vitest/issues/10222) [vitest-dev/vitest#10460](https://github.com/vitest-dev/vitest/issues/10460) [vitest-dev/vitest#10449](https://github.com/vitest-dev/vitest/issues/10449)
+
+
+## [21.2.2](https://github.com/conventional-changelog/commitlint/compare/v21.2.1...v21.2.2) (2026-08-13)
+
+### Bug Fixes
+
+* **container:** resolve packages from TypeScript configs ([#4914](https://github.com/conventional-changelog/commitlint/issues/4914)) ([f5712a9](https://github.com/conventional-changelog/commitlint/commit/f5712a9d216358607540e73ab4f348c237c4c224))
+* **parse:** require colon after note keywords (conventional-commits-parser 7.1.2) ([#4927](https://github.com/conventional-changelog/commitlint/issues/4927)) ([b83c515](https://github.com/conventional-changelog/commitlint/commit/b83c51569d195183c695330eeb0b4f5784e0d418)), closes [conventional-changelog/conventional-changelog#1517](https://github.com/conventional-changelog/conventional-changelog/issues/1517)
+* **resolve-extends:** support Yarn Plug'n'Play ([#4933](https://github.com/conventional-changelog/commitlint/issues/4933)) ([67ee127](https://github.com/conventional-changelog/commitlint/commit/67ee1271ea5960e774b4b956830ab4705da9040c))
+
+
+## [21.2.1](https://github.com/conventional-changelog/commitlint/compare/v21.2.0...v21.2.1) (2026-07-08)
+
+**Note:** Version bump only for package @commitlint/root
+
+
+
+
+
 # [21.2.0](https://github.com/conventional-changelog/commitlint/compare/v21.1.0...v21.2.0) (2026-06-30)
 
 

@@ -3,11 +3,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { RuleConfigSeverity } from "@commitlint/types";
+import { type Plugin, type PluginRecords, RuleConfigSeverity } from "@commitlint/types";
 import { fix, git, npm } from "@commitlint/test";
 
 import load, { resolveFrom } from "./load.js";
-import { isDynamicAwaitSupported } from "./utils/load-config.js";
 
 const __dirname = path.resolve(fileURLToPath(import.meta.url), "..");
 
@@ -164,6 +163,35 @@ test("local plugins should be loaded from shareable configs", async () => {
 	);
 });
 
+const loadedRuleNames = (plugins: PluginRecords) =>
+	Object.values(plugins).flatMap((plugin) => Object.keys(plugin.rules));
+
+test("every local plugin should be kept", async () => {
+	const cwd = await gitBootstrap("fixtures/extends-empty");
+	const actual = await load(
+		{ plugins: [{ rules: { "rule-a": () => [true] } }, { rules: { "rule-b": () => [true] } }] },
+		{ cwd },
+	);
+
+	expect(loadedRuleNames(actual.plugins)).toEqual(["rule-a", "rule-b"]);
+});
+
+test("local plugins from shareable configs should be kept next to own local plugins", async () => {
+	const cwd = await gitBootstrap("fixtures/extends-with-local-plugins");
+	const actual = await load({ plugins: [{ rules: { "rule-own": () => [true] } }] }, { cwd });
+
+	expect(loadedRuleNames(actual.plugins)).toEqual(["hello-world-rule", "is-positive", "rule-own"]);
+});
+
+test("plugins should keep their configured order", async () => {
+	const cwd = await gitBootstrap("fixtures/extends-empty");
+	const first: Plugin = { rules: { shared: () => [true, "first"] } };
+	const last: Plugin = { rules: { shared: () => [true, "last"] } };
+	const actual = await load({ plugins: [first, "example", last] }, { cwd });
+
+	expect(Object.values(actual.plugins)).toEqual([first, plugin, last]);
+});
+
 test("uses seed with parserPreset", async () => {
 	const cwd = await gitBootstrap("fixtures/parser-preset");
 	const { parserPreset: actual } = await load(
@@ -291,9 +319,7 @@ describe.each([["basic"], ["extends"]])("%s config", (template) => {
 	test.each(
 		configTestCases
 			// Skip ESM tests for the extends suite until resolve-extends supports ESM
-			.filter(({ isEsm }) => template !== "extends" || !isEsm)
-			// Skip ESM tests if dynamic await is not supported; Jest will crash with a seg fault error
-			.filter(({ isEsm }) => isDynamicAwaitSupported() || !isEsm),
+			.filter(({ isEsm }) => template !== "extends" || !isEsm),
 	)("$filename, ESM: $isEsm", async ({ filename, isEsm }) => {
 		const cwd = await gitBootstrap(`fixtures/${templateFolder}`);
 
@@ -493,9 +519,14 @@ test("resolves parser preset from conventional commits", async () => {
 	expect(actual.parserPreset).toBeDefined();
 	expect(actual.parserPreset!.name).toBe("conventional-changelog-conventionalcommits");
 	expect(typeof actual.parserPreset!.parserOpts).toBe("object");
-	expect((actual.parserPreset!.parserOpts as any).headerPattern).toEqual(
-		/^(\w*)(?:\((.*)\))?!?: (.*)$/,
-	);
+	// Check what the preset's pattern does rather than its exact source, which
+	// upstream changes (e.g. hyphenated and non-ASCII types in v10.4.3)
+	const { headerPattern } = actual.parserPreset!.parserOpts as { headerPattern: RegExp };
+	expect(headerPattern.exec("feat(scope)!: subject")?.slice(1)).toEqual([
+		"feat",
+		"scope",
+		"subject",
+	]);
 });
 
 test("resolves parser preset from conventional angular", async () => {
@@ -505,9 +536,14 @@ test("resolves parser preset from conventional angular", async () => {
 	expect(actual.parserPreset).toBeDefined();
 	expect(actual.parserPreset!.name).toBe("conventional-changelog-angular");
 	expect(typeof actual.parserPreset!.parserOpts).toBe("object");
-	expect((actual.parserPreset!.parserOpts as any).headerPattern).toEqual(
-		/^(\w*)(?:\((.*)\))?: (.*)$/,
-	);
+	// Check what the preset's pattern does rather than its exact source, which
+	// upstream changes (e.g. hyphenated and non-ASCII types in v9.4.3)
+	const { headerPattern } = actual.parserPreset!.parserOpts as { headerPattern: RegExp };
+	expect(headerPattern.exec("feat(scope): subject")?.slice(1)).toEqual([
+		"feat",
+		"scope",
+		"subject",
+	]);
 });
 
 test("recursive resolves parser preset from conventional atom", async () => {
@@ -529,9 +565,12 @@ test("resolves parser preset from conventional commits without factory support",
 	expect(actual.parserPreset).toBeDefined();
 	expect(actual.parserPreset!.name).toBe("conventional-changelog-conventionalcommits");
 	expect(typeof actual.parserPreset!.parserOpts).toBe("object");
-	expect((actual.parserPreset!.parserOpts as any).headerPattern).toEqual(
-		/^(\w*)(?:\((.*)\))?!?: (.*)$/,
-	);
+	const { headerPattern } = actual.parserPreset!.parserOpts as { headerPattern: RegExp };
+	expect(headerPattern.exec("feat(scope)!: subject")?.slice(1)).toEqual([
+		"feat",
+		"scope",
+		"subject",
+	]);
 });
 
 test("helpUrl should be loaded from the shareable config", async () => {
@@ -570,4 +609,80 @@ test("should resolve config exported as an async function", async () => {
 		"never",
 		"upper-case",
 	]);
+});
+
+describe("seed arrays replace arrays from the config file", () => {
+	test("rule options", async () => {
+		const cwd = await gitBootstrap("fixtures/seed-array-override");
+		const actual = await load(
+			{ rules: { "type-enum": [RuleConfigSeverity.Warning, "never", ["x"]] } },
+			{ cwd },
+		);
+
+		expect(actual.rules["type-enum"]).toStrictEqual([RuleConfigSeverity.Warning, "never", ["x"]]);
+	});
+
+	test("shorter rule config", async () => {
+		const cwd = await gitBootstrap("fixtures/seed-array-override");
+		const actual = await load({ rules: { "type-enum": [RuleConfigSeverity.Disabled] } }, { cwd });
+
+		expect(actual.rules["type-enum"]).toStrictEqual([RuleConfigSeverity.Disabled]);
+	});
+
+	test("extends", async () => {
+		const cwd = await gitBootstrap("fixtures/seed-array-override");
+		const actual = await load({ extends: ["./third"] }, { cwd });
+
+		expect(actual.extends).toStrictEqual(["./third"]);
+		expect(Object.keys(actual.rules).sort()).toStrictEqual(["scope-case", "type-enum"]);
+	});
+
+	test("plugins", async () => {
+		const cwd = await gitBootstrap("fixtures/seed-array-override");
+		const actual = await load({ plugins: ["example"] }, { cwd });
+
+		expect(actual.plugins).toStrictEqual({ example: plugin });
+	});
+
+	test("without aliasing the seed", async () => {
+		const cwd = await gitBootstrap("fixtures/seed-array-override");
+		const seed = {
+			extends: ["./third"],
+			rules: { "type-enum": [RuleConfigSeverity.Warning, "never", ["x"]] as any },
+		};
+		const actual = await load(seed, { cwd });
+
+		actual.extends.push("./mutated");
+		(actual.rules["type-enum"] as any)[2].push("mutated");
+
+		expect(seed).toStrictEqual({
+			extends: ["./third"],
+			rules: { "type-enum": [RuleConfigSeverity.Warning, "never", ["x"]] },
+		});
+	});
+
+	test("without aliasing the config file", async () => {
+		const cwd = await gitBootstrap("fixtures/seed-array-override");
+		const first = await load({}, { cwd });
+
+		first.extends.push("./mutated");
+		(first.rules["type-enum"] as any)[2].push("mutated");
+
+		const second = await load({}, { cwd });
+
+		expect(second.extends).toStrictEqual(["./first", "./second"]);
+		expect(second.rules["type-enum"]).toStrictEqual([
+			RuleConfigSeverity.Error,
+			"always",
+			["a", "b", "c", "d"],
+		]);
+	});
+
+	test("unless the seed array is empty", async () => {
+		const cwd = await gitBootstrap("fixtures/seed-array-override");
+		const actual = await load({ extends: [], plugins: [] }, { cwd });
+
+		expect(actual.extends).toStrictEqual(["./first", "./second"]);
+		expect(actual.plugins).toStrictEqual({ example: plugin, "@scope/example": scopedPlugin });
+	});
 });

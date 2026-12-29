@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import type { Parser } from "@commitlint/types";
 import { RuleConfigSeverity } from "@commitlint/types";
 
@@ -70,6 +70,93 @@ test("positive on custom ignored message and broken rule", async () => {
 	);
 	expect(actual.valid).toBe(true);
 	expect(actual.input).toBe(ignoredMessage);
+});
+
+test("positive on custom ignored message with trailing newlines", async () => {
+	const ignoredMessage = "Initialize project using Create React App";
+	const actual = await lint(
+		`${ignoredMessage}\n\n`,
+		{
+			"type-empty": [RuleConfigSeverity.Error, "never"],
+			"subject-empty": [RuleConfigSeverity.Error, "never"],
+		},
+		{
+			ignores: [(c) => c === ignoredMessage],
+		},
+	);
+	expect(actual.valid).toBe(true);
+	expect(actual.errors).toEqual([]);
+});
+
+test("passes the message without trailing whitespace to ignore matchers", async () => {
+	const matcher = vi.fn(() => false);
+	await lint("feat: thing\n\nbody\n\n", {}, { ignores: [matcher] });
+	expect(matcher).toHaveBeenCalledWith("feat: thing\n\nbody");
+});
+
+test("keeps leading whitespace in the message passed to ignore matchers", async () => {
+	// The default matchers are anchored to the start of the message, so trimming
+	// the start would start ignoring messages that are linted today.
+	const matcher = vi.fn(() => false);
+	await lint("\nfeat: thing\n\n", {}, { ignores: [matcher] });
+	expect(matcher).toHaveBeenCalledWith("\nfeat: thing");
+});
+
+test("negative on a semver message behind a leading blank line", async () => {
+	const actual = await lint("\nv1.2.3\n\n", {
+		"type-empty": [RuleConfigSeverity.Error, "never"],
+	});
+	expect(actual.valid).toBe(false);
+});
+
+test("positive on whitespace only message and the documented empty ignore matcher", async () => {
+	const matcher = vi.fn((commit: string) => commit === "");
+	await expect(
+		lint(
+			"\n\n",
+			{
+				"type-empty": [RuleConfigSeverity.Error, "never"],
+			},
+			{ ignores: [matcher] },
+		),
+	).resolves.toMatchObject({ valid: true });
+	expect(matcher).toHaveBeenCalledWith("");
+});
+
+test("reports the message as given for ignored messages", async () => {
+	const message = "Initialize project using Create React App\n\n";
+	const actual = await lint(
+		message,
+		{},
+		{ ignores: [(c) => c === "Initialize project using Create React App"] },
+	);
+	expect(actual.input).toBe(message);
+});
+
+test("keeps the message as it was read when evaluating rules", async () => {
+	// `parsed.raw` is line-indexed by body-leading-blank and footer-leading-blank,
+	// so rules must keep seeing the message exactly as it was read.
+	const actual = await lint("\nfeat: thing\n\nbody\n\n", {
+		"body-leading-blank": [RuleConfigSeverity.Error, "always"],
+	});
+	expect(actual.valid).toBe(false);
+	expect(actual.errors.map((error) => error.name)).toEqual(["body-leading-blank"]);
+});
+
+test("parses a multi line message the same way with or without a trailing newline", async () => {
+	const message = "feat: thing\n\nbody line one\n\nbody line two\n\nBREAKING CHANGE: nope";
+	const rules = {
+		"body-leading-blank": [RuleConfigSeverity.Error, "always"],
+		"footer-leading-blank": [RuleConfigSeverity.Error, "always"],
+		"body-max-line-length": [RuleConfigSeverity.Error, "always", 10],
+	} as const;
+
+	const withTrailingNewlines = await lint(`${message}\n\n`, rules);
+	const withoutTrailingNewlines = await lint(message, rules);
+
+	expect(withTrailingNewlines.valid).toBe(withoutTrailingNewlines.valid);
+	expect(withTrailingNewlines.errors).toEqual(withoutTrailingNewlines.errors);
+	expect(withTrailingNewlines.warnings).toEqual(withoutTrailingNewlines.warnings);
 });
 
 test("positive on stub message and opts", async () => {
@@ -290,6 +377,54 @@ test("returns original message with commit header, body and footer, parsing comm
 	expect(report.input).toBe(expected);
 });
 
+test("preserves original spacing between body and footer", async () => {
+	const message =
+		"fix: resolve user login timeout\n\nincreased auth token ttl to 15m\nSigned-off-by: Developer <dev@example.com>";
+
+	const report = await lint(message);
+
+	expect(report.input).toBe(message);
+});
+
+test("drops the scissors line and everything after it", async () => {
+	const message =
+		"fix: x\n\nbody\n# ------------------------ >8 ------------------------\ndiff --git a/f b/f\n+added line";
+
+	const report = await lint(message, {}, { parserOpts: { commentChar: "#" } });
+
+	expect(report.input).toBe("fix: x\n\nbody");
+});
+
+test("removes the trailing newline without a commentChar", async () => {
+	const report = await lint("fix: x\n\nbody\n");
+
+	expect(report.input).toBe("fix: x\n\nbody");
+});
+
+test("keeps CRLF line endings with and without a commentChar", async () => {
+	const message = "fix: x\r\n\r\nbody\r\nSigned-off-by: Dev <dev@example.com>";
+
+	const plain = await lint(message);
+	const withComment = await lint(
+		`${message}\r\n# comment`,
+		{},
+		{ parserOpts: { commentChar: "#" } },
+	);
+
+	expect(plain.input).toBe(message);
+	expect(withComment.input).toBe(message);
+});
+
+test("reads commentChar from nested parser options", async () => {
+	const report = await lint(
+		"fix: x\n\nbody\n\n# comment",
+		{},
+		{ parserOpts: { parser: { commentChar: "#" } } as any },
+	);
+
+	expect(report.input).toBe("fix: x\n\nbody");
+});
+
 test("passes for async rule", async () => {
 	const report = await lint(
 		"somehting #1",
@@ -390,4 +525,41 @@ test("custom parser receives parser options as second argument", async () => {
 
 	expect(receivedOpts).toBeDefined();
 	expect((receivedOpts as Record<string, unknown>).headerPattern).toBeDefined();
+});
+
+test.each([
+	["Signed-off-by", "This is a commit message\n\nSigned-off-by: me@example.com"],
+	["Co-authored-by", "feat: x\n\nCo-authored-by: A <a@example.com>"],
+])("does not treat a %s trailer as the commit body", async (_name, message) => {
+	const report = await lint(message, {
+		"body-empty": [RuleConfigSeverity.Error, "never"],
+	});
+
+	expect(report.errors.map((e) => e.name)).toEqual(["body-empty"]);
+});
+
+test("accepts a body that is followed by a trailer", async () => {
+	const report = await lint("feat: x\n\nbody here\n\nSigned-off-by: me@example.com", {
+		"body-empty": [RuleConfigSeverity.Error, "never"],
+	});
+
+	expect(report.valid).toBe(true);
+});
+
+test("negative on a non-ASCII type that is not in type-enum", async () => {
+	const actual = await lint("功能: 新增登录", {
+		"type-enum": [RuleConfigSeverity.Error, "always", ["feat", "fix"]],
+	});
+
+	expect(actual.valid).toBe(false);
+	expect(actual.errors).toMatchObject([{ name: "type-enum" }]);
+});
+
+test("positive on a non-ASCII type that is in type-enum", async () => {
+	const actual = await lint("功能: 新增登录", {
+		"type-enum": [RuleConfigSeverity.Error, "always", ["feat", "功能"]],
+		"type-empty": [RuleConfigSeverity.Error, "never"],
+	});
+
+	expect(actual.valid).toBe(true);
 });

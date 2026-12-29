@@ -13,8 +13,6 @@ import type {
 } from "@commitlint/types";
 import { RuleConfigSeverity } from "@commitlint/types";
 
-import { buildCommitMessage } from "./commit-message.js";
-
 export default async function lint(
 	message: string,
 	rawRulesConfig?: QualifiedRules,
@@ -23,8 +21,11 @@ export default async function lint(
 	const opts = rawOpts ? rawOpts : { defaultIgnores: undefined, ignores: undefined };
 	const rulesConfig = rawRulesConfig || {};
 
-	// Found a wildcard match, skip
-	if (isIgnored(message, { defaults: opts.defaultIgnores, ignores: opts.ignores })) {
+	// Found a wildcard match, skip. Matchers see the message without the trailing
+	// newlines git leaves behind. Only the end is trimmed, since the default matchers
+	// are anchored to the start, and `message` itself is left alone because rules such
+	// as body-leading-blank read its blank lines back off `parsed.raw`.
+	if (isIgnored(message?.trimEnd(), { defaults: opts.defaultIgnores, ignores: opts.ignores })) {
 		return {
 			valid: true,
 			errors: [],
@@ -176,10 +177,23 @@ export default async function lint(
 
 	const valid = errors.length === 0;
 
+	const parserOptions = (opts.parserOpts as any)?.parser || opts.parserOpts;
+	const commentChar = parserOptions?.commentChar;
+	let input = message;
+	if (commentChar) {
+		const scissors = `${commentChar} ------------------------ >8 ------------------------`;
+		const lines = message.split(/(?<=\n)/);
+		const cut = lines.findIndex((line) => line.startsWith(scissors));
+		input = (cut === -1 ? lines : lines.slice(0, cut))
+			.filter((line) => !line.startsWith(commentChar))
+			.join("");
+	}
+	input = input.trimEnd();
+
 	return {
 		valid,
 		errors,
 		warnings,
-		input: buildCommitMessage(parsed),
+		input,
 	};
 }

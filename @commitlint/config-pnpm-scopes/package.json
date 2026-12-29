@@ -1,6 +1,6 @@
 {
   "name": "@commitlint/config-pnpm-scopes",
-  "version": "21.2.0",
+  "version": "21.3.0",
   "gitHead": "e82f05a737626bb69979d14564f5ff601997f679",
   "description": "Shareable commitlint config enforcing pnpm workspaces names as scopes",
   "keywords": [
@@ -47,9 +47,9 @@
     "@commitlint/test": "workspace:^",
     "@commitlint/utils": "workspace:^",
     "@types/node": "^22.0.0",
-    "typescript": "^6.0.0"
+    "typescript": "^7.0.0"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   }
 }

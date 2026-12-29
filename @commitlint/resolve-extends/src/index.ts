@@ -61,6 +61,28 @@ const resolveExportsEntry = (manifest: Record<string, unknown>): string => {
 	);
 };
 
+const resolveEsmPackage = (pkgDir: string, subpath: string): string | undefined => {
+	const manifestPath = path.join(pkgDir, "package.json");
+
+	if (!fs.existsSync(manifestPath)) {
+		return undefined;
+	}
+
+	if (subpath) {
+		for (const suffix of pathSuffixes) {
+			const filename = path.join(pkgDir, subpath) + suffix;
+			if (fs.existsSync(filename)) {
+				return filename;
+			}
+		}
+		return undefined;
+	}
+
+	const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+	const resolved = path.join(pkgDir, resolveExportsEntry(manifest));
+	return fs.existsSync(resolved) ? resolved : undefined;
+};
+
 /**
  * Pure-ESM presets such as conventional-changelog-angular@>=9 and
  * conventional-changelog-conventionalcommits@>=10 declare only the `import`
@@ -68,7 +90,11 @@ const resolveExportsEntry = (manifest: Record<string, unknown>): string => {
  * CommonJS resolvers above fail with ERR_PACKAGE_PATH_NOT_EXPORTED. Walk
  * node_modules from the requesting location and read the manifest ourselves.
  */
-const resolveEsmOnly = (lookup: string, fromDir: string): string | undefined => {
+const resolveEsmOnly = (
+	lookup: string,
+	parentPath: string,
+	localRequire: ReturnType<typeof createRequire>,
+): string | undefined => {
 	if (path.isAbsolute(lookup) || lookup.startsWith(".")) {
 		return undefined;
 	}
@@ -77,28 +103,38 @@ const resolveEsmOnly = (lookup: string, fromDir: string): string | undefined => 
 	const pkgName = lookup.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
 	const subpath = lookup.slice(pkgName.length).replace(/^\//, "");
 
-	let dir = fromDir;
+	if ("pnp" in process.versions) {
+		try {
+			const pnpApi = localRequire("pnpapi") as {
+				resolveToUnqualified(
+					request: string,
+					issuer: string | null,
+					options: { considerBuiltins: boolean },
+				): string | null;
+			};
+			const pkgDir = pnpApi.resolveToUnqualified(pkgName, parentPath, {
+				considerBuiltins: false,
+			});
+			if (pkgDir) {
+				const resolved = resolveEsmPackage(pkgDir, subpath);
+				if (resolved) {
+					return resolved;
+				}
+			}
+		} catch (err) {
+			if (process.env.DEBUG === "true") {
+				console.debug(`Failed to resolve ${lookup} through Yarn PnP: ${(err as Error).message}`);
+			}
+		}
+	}
+
+	let dir = path.dirname(parentPath);
 	for (;;) {
 		const pkgDir = path.join(dir, "node_modules", pkgName);
 		const manifestPath = path.join(pkgDir, "package.json");
 
 		if (fs.existsSync(manifestPath)) {
-			if (subpath) {
-				for (const suffix of pathSuffixes) {
-					const filename = path.join(pkgDir, subpath) + suffix;
-					if (fs.existsSync(filename)) {
-						return filename;
-					}
-				}
-				return undefined;
-			}
-
-			const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-			const resolved = path.join(pkgDir, resolveExportsEntry(manifest));
-			if (fs.existsSync(resolved)) {
-				return resolved;
-			}
-			return undefined;
+			return resolveEsmPackage(pkgDir, subpath);
 		}
 
 		const parentDir = path.dirname(dir);
@@ -146,7 +182,7 @@ export const resolveFrom = (lookup: string, parent?: string): string => {
 		 */
 		return resolveFrom_(path.dirname(parentPath), lookup);
 	} catch {
-		const esmResolved = resolveEsmOnly(lookup, path.dirname(parentPath));
+		const esmResolved = resolveEsmOnly(lookup, parentPath, localRequire);
 		if (esmResolved) {
 			return esmResolved;
 		}
@@ -262,17 +298,34 @@ function resolveConfig(raw: string, context: ResolveExtendsContext = {}): string
 	const resolve = context.resolve || resolveId;
 	const id = getId(raw, context.prefix);
 
-	let resolved: string;
 	try {
-		resolved = resolve(id, context);
-	} catch (err) {
-		const legacy = getId(raw, "conventional-changelog-lint-config");
-		resolved = resolve(legacy, context);
-		console.warn(
-			`Resolving ${raw} to legacy config ${legacy}. To silence this warning raise an issue at 'npm repo ${legacy}' to rename to ${id}.`,
-		);
+		return resolve(id, context);
+	} catch {
+		// Try the legacy name before looking in the tool installation.
 	}
 
+	const legacy = getId(raw, "conventional-changelog-lint-config");
+	let resolved: string;
+	try {
+		resolved = resolve(legacy, context);
+	} catch (error) {
+		if (
+			!context.resolve &&
+			!path.isAbsolute(id) &&
+			!id.startsWith(".") &&
+			(error as NodeJS.ErrnoException)?.code === "MODULE_NOT_FOUND"
+		) {
+			const installed = resolveFromSilent(id);
+			if (installed !== undefined) {
+				return installed;
+			}
+		}
+		throw error;
+	}
+
+	console.warn(
+		`Resolving ${raw} to legacy config ${legacy}. To silence this warning raise an issue at 'npm repo ${legacy}' to rename to ${id}.`,
+	);
 	return resolved;
 }
 
@@ -295,7 +348,7 @@ function resolveId(specifier: string, context: ResolveExtendsContext = {}): stri
 	throw Object.assign(err, { code: "MODULE_NOT_FOUND" });
 }
 
-export function resolveFromSilent(specifier: string, parent: string): string | undefined {
+export function resolveFromSilent(specifier: string, parent?: string): string | undefined {
 	try {
 		return resolveFrom(specifier, parent);
 	} catch {}

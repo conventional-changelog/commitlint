@@ -10,20 +10,20 @@ an object containing `.rules` as default. To use shared configuration you specif
  * @type {import('@commitlint/types').UserConfig}
  */
 export default {
-  extends: ["example"], // => commitlint-config-example
+  extends: ["angular"], // => commitlint-config-angular
 };
 ```
 
 :::
 
-This causes `commitlint` to pick up `commitlint-config-example`.
+This causes `commitlint` to pick up `commitlint-config-angular`.
 Make it available by installing it.
 
 ```sh
-npm install --save-dev commitlint-config-example
+npm install --save-dev commitlint-config-angular
 ```
 
-The rules found in `commitlint-config-example` are merged with the rules in `commitlint.config.js`, if any.
+The rules found in `commitlint-config-angular` are merged with the rules in `commitlint.config.js`, if any.
 
 This works recursively, enabling shareable configuration to extend on an indefinite chain of other shareable configurations.
 

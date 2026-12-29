@@ -1,6 +1,6 @@
 {
   "name": "@commitlint/config-rush-scopes",
-  "version": "21.2.0",
+  "version": "21.2.4",
   "gitHead": "e82f05a737626bb69979d14564f5ff601997f679",
   "description": "Shareable commitlint config enforcing rush package and workspace names as scopes",
   "keywords": [
@@ -33,13 +33,13 @@
     "pkg": "pkg-check"
   },
   "dependencies": {
-    "jsonc": "^2.0.0"
+    "jsonc": "^3.0.0"
   },
   "devDependencies": {
     "@commitlint/test": "workspace:^",
     "@commitlint/utils": "workspace:^"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   }
 }

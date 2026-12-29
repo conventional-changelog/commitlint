@@ -53,9 +53,8 @@ export type RuleConfigCondition = "always" | "never";
 
 export type RuleConfigTuple<T> = T extends void
 	? Readonly<[RuleConfigSeverity.Disabled]> | Readonly<[RuleConfigSeverity, RuleConfigCondition]>
-	:
-			| Readonly<[RuleConfigSeverity.Disabled]>
-			| Readonly<[RuleConfigSeverity, RuleConfigCondition, T]>;
+	: | Readonly<[RuleConfigSeverity.Disabled]>
+		| Readonly<[RuleConfigSeverity, RuleConfigCondition, T]>;
 
 export enum RuleConfigQuality {
 	User,
@@ -95,12 +94,13 @@ export type RulesConfig<V = RuleConfigQuality.User> = {
 	"body-max-length": LengthRuleConfig<V>;
 	"body-max-line-length": LengthRuleConfig<V>;
 	"body-min-length": LengthRuleConfig<V>;
-	"breaking-change-exclamation-mark": CaseRuleConfig<V>;
+	"breaking-change-exclamation-mark": RuleConfig<V>;
 	"footer-empty": RuleConfig<V>;
 	"footer-leading-blank": RuleConfig<V>;
 	"footer-max-length": LengthRuleConfig<V>;
 	"footer-max-line-length": LengthRuleConfig<V>;
 	"footer-min-length": LengthRuleConfig<V>;
+	"header-breaking-change": RuleConfig<V>;
 	"header-case": CaseRuleConfig<V>;
 	"header-full-stop": RuleConfig<V, string>;
 	"header-max-length": LengthRuleConfig<V>;
@@ -114,7 +114,14 @@ export type RulesConfig<V = RuleConfigQuality.User> = {
 	"scope-empty": RuleConfig<V>;
 	"scope-enum":
 		| EnumRuleConfig<V>
-		| ObjectRuleConfig<V, { scopes: readonly string[]; delimiters?: readonly string[] }>;
+		| ObjectRuleConfig<
+				V,
+				{
+					scopes: readonly string[];
+					delimiters?: readonly string[];
+					scopesByType?: Readonly<Record<string, readonly string[]>>;
+				}
+		  >;
 	"scope-max-length": LengthRuleConfig<V>;
 	"scope-min-length": LengthRuleConfig<V>;
 	"signed-off-by": RuleConfig<V, string>;

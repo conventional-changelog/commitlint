@@ -7,7 +7,7 @@ Use with [@commitlint/cli](../cli) and [@commitlint/prompt-cli](../prompt-cli).
 
 ```sh
 npm install --save-dev @commitlint/config-workspace-scopes @commitlint/cli
-echo "export default {extends: ['@commitlint/config-workspace-scopes']};" > commitlint.config.js
+echo "export default {extends: ['@commitlint/config-workspace-scopes']};" > commitlint.config.mjs
 ```
 
 ## Examples
@@ -18,7 +18,7 @@ echo "export default {extends: ['@commitlint/config-workspace-scopes']};" > comm
   "workspaces": ["packages/*"]
 }
 
-❯ cat commitlint.config.js
+❯ cat commitlint.config.mjs
 {
   extends: ['@commitlint/config-workspace-scopes']
 }

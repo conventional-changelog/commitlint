@@ -12,13 +12,13 @@ Use with [@commitlint/cli](../cli) and [@commitlint/prompt-cli](../prompt-cli).
 
 ```sh
 npm install --save-dev @commitlint/config-lerna-scopes @commitlint/cli
-echo "export default {extends: ['@commitlint/config-lerna-scopes']};" > commitlint.config.js
+echo "export default {extends: ['@commitlint/config-lerna-scopes']};" > commitlint.config.mjs
 ```
 
 ## Examples
 
 ```text
-❯ cat commitlint.config.js
+❯ cat commitlint.config.mjs
 {
   extends: ['@commitlint/config-lerna-scopes']
 }

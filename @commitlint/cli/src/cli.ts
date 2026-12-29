@@ -119,6 +119,12 @@ const cli = yargs(process.argv.slice(2))
 			description: "configuration preset to use for conventional-commits-parser",
 			type: "string",
 		},
+		path: {
+			description:
+				"limit commit range to commits affecting the specified path(s); applies if edit=false",
+			type: "array",
+			string: true,
+		},
 		quiet: {
 			alias: "q",
 			default: false,
@@ -268,9 +274,12 @@ async function main(args: MainArgs): Promise<void> {
 		throw err;
 	}
 
-	const input = await (fromStdin
-		? stdin()
-		: read({
+	let input: string | string[];
+	if (fromStdin) {
+		input = await stdin();
+	} else {
+		try {
+			input = await read({
 				to: flags.to,
 				from: flags.from,
 				fromLastTag: flags["from-last-tag"],
@@ -278,7 +287,15 @@ async function main(args: MainArgs): Promise<void> {
 				edit: flags.edit,
 				cwd: flags.cwd,
 				gitLogArgs: flags["git-log-args"],
-			}));
+				path: flags.path,
+			});
+		} catch (e) {
+			const message = (e instanceof Error && e.message ? e.message : String(e)).trim();
+			const err = new CliError(message, pkg.name);
+			console.error(err.message);
+			throw err;
+		}
+	}
 
 	const messages = (Array.isArray(input) ? input : [input])
 		.filter((message) => typeof message === "string")
@@ -317,18 +334,9 @@ async function main(args: MainArgs): Promise<void> {
 	}
 	const format = await loadFormatter(loaded, flags);
 
-	// If reading from `.git/COMMIT_EDIT_MSG`, strip comments using
-	// core.commentChar from git configuration, falling back to '#'.
+	// Git drops comment lines when it commits, so lint the message without them.
 	if (flags.edit) {
-		const result = x("git", ["config", "core.commentChar"]);
-		const output = await result;
-
-		if (result.exitCode && result.exitCode > 1) {
-			console.warn("Could not determine core.commentChar git configuration", output.stderr);
-			opts.parserOpts.commentChar = gitDefaultCommentChar;
-		} else {
-			opts.parserOpts.commentChar = output.stdout.trim() || gitDefaultCommentChar;
-		}
+		opts.parserOpts.commentChar = await getGitCommentString(flags.cwd);
 	}
 
 	const results = await Promise.all(messages.map((message) => lint(message, loaded.rules, opts)));
@@ -397,6 +405,17 @@ async function main(args: MainArgs): Promise<void> {
 	if (!flags.quiet && output !== "") {
 		console.log(output);
 	}
+	if (
+		!flags.quiet &&
+		!isRulesEmpty &&
+		!checkFromEdit(flags) &&
+		messages.length === 0 &&
+		flags.path?.some(Boolean)
+	) {
+		console.warn(
+			`No commits matched --path (${flags.path.filter(Boolean).join(", ")}); nothing to lint.`,
+		);
+	}
 
 	if (flags.strict) {
 		if (report.errorCount > 0) {
@@ -431,7 +450,8 @@ function checkFromHistory(flags: CliFlags): boolean {
 		typeof flags.from === "string" ||
 		typeof flags["from-last-tag"] === "boolean" ||
 		typeof flags.to === "string" ||
-		typeof flags.last === "boolean"
+		typeof flags.last === "boolean" ||
+		Boolean(flags.path?.some(Boolean))
 	);
 }
 
@@ -441,6 +461,31 @@ function normalizeFlags(flags: CliFlags): CliFlags {
 		...flags,
 		edit,
 	};
+}
+
+// core.commentChar and core.commentString are aliases, so the last one set wins.
+// For "auto", git picks "#" unless a message line already starts with it.
+// We always use "#" here (git removes auto in 3.0).
+async function getGitCommentString(cwd: string): Promise<string> {
+	const result = x("git", ["config", "--get-regexp", "^core\\.comment(char|string)$"], {
+		nodeOptions: { cwd },
+	});
+	const output = await result;
+
+	if (result.exitCode && result.exitCode > 1) {
+		console.warn(
+			"Could not determine core.commentChar/core.commentString git configuration",
+			output.stderr,
+		);
+		return gitDefaultCommentChar;
+	}
+
+	const value = output.stdout
+		.split("\n")
+		.filter(Boolean)
+		.pop()
+		?.replace(/^\S+ ?/, "");
+	return !value || value.toLowerCase() === "auto" ? gitDefaultCommentChar : value;
 }
 
 function getEditValue(flags: CliFlags) {
@@ -465,7 +510,7 @@ function getEditValue(flags: CliFlags) {
 	// This does not work properly with win32 systems, where env variable declarations
 	// use a different syntax
 	// See https://github.com/conventional-changelog/commitlint/issues/103 for details
-	// This has been superceded by the `-E GIT_PARAMS` / `-E HUSKY_GIT_PARAMS`
+	// This has been superseded by the `-E GIT_PARAMS` / `-E HUSKY_GIT_PARAMS`
 	const isGitParams = edit === "$GIT_PARAMS" || edit === "%GIT_PARAMS%";
 	const isHuskyParams = edit === "$HUSKY_GIT_PARAMS" || edit === "%HUSKY_GIT_PARAMS%";
 

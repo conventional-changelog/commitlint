@@ -4,14 +4,27 @@ on:
   push:
     branches:
       - "**"
+      # Merge-queue commits are validated via the merge_group event below;
+      # without this exclusion every queue build would run twice.
+      - "!gh-readonly-queue/**"
   pull_request:
     types: [opened, synchronize]
+
+  # Runs the required checks on the exact merge result the merge queue is
+  # about to land on master, so a PR whose checks passed against an older
+  # base (e.g. a stale renovate lockfile branch) cannot break master.
+  merge_group:
 
   workflow_dispatch:
 
   # to execute once a day (more info see https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule )
   schedule:
     - cron: "0 0 * * *"
+
+# Every merged change, tests included, runs here on push to master.
+# Checkout is all the token is needed for.
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -26,9 +39,9 @@ jobs:
       )
     strategy:
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04, windows-2022, windows-2025]
+        os: [ubuntu-24.04, ubuntu-26.04, windows-2025]
         # 22 = Ubuntu 26.04 LTS
-        node: [22, 24]
+        node: [22, 24, 26]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -37,7 +50,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
@@ -63,14 +76,14 @@ jobs:
         || github.repository_owner == 'conventional-changelog'
       )
     needs: [build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: pnpm
@@ -102,7 +115,9 @@ jobs:
         github.event_name != 'schedule'
         || github.repository_owner == 'conventional-changelog'
       )
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    # apt can hang on an Ubuntu mirror sync; a normal run takes about 3 minutes
+    timeout-minutes: 15
     container:
       image: "ubuntu:26.04"
     steps:

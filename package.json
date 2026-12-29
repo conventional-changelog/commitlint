@@ -51,29 +51,29 @@
     "@commitlint/config-workspace-scopes": "workspace:^",
     "@swc/core": "^1.15.18",
     "@types/node": "^22.0.0",
-    "@vitest/coverage-istanbul": "~4.1.0",
+    "@vitest/coverage-istanbul": "~5.1.0",
     "husky": "^9.1.5",
-    "lerna": "^9.0.0",
-    "lint-staged": "17.0.8",
-    "oxfmt": "^0.57.0",
+    "lerna": "^10.0.0",
+    "lint-staged": "17.7.1",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.58.0",
-    "typescript": "^6.0.0",
+    "typescript": "^7.0.0",
     "vite": "^8.0.0",
     "vitepress": "^1.3.4",
     "vitepress-plugin-llms": "^1.13.1",
     "vitepress-plugin-tabs": "^0.9.0",
-    "vitest": "~4.1.0",
+    "vitest": "~5.1.0",
     "vitest-environment-commitlint": "workspace:^",
     "vue": "^3.5.29"
   },
   "lint-staged": {
     "*.{ts,js}": [
       "node scripts/check-no-focused-tests.js",
-      "oxlint --fix",
-      "oxfmt --ignore-path .oxfmtignore"
+      "oxlint --fix --no-error-on-unmatched-pattern",
+      "oxfmt --ignore-path .oxfmtignore --no-error-on-unmatched-pattern"
     ],
     "*.{json,yml,md}": [
-      "oxfmt --ignore-path .oxfmtignore"
+      "oxfmt --ignore-path .oxfmtignore --no-error-on-unmatched-pattern"
     ]
   },
   "commitlint": {
@@ -83,10 +83,10 @@
     ]
   },
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=22.18.0",
     "pnpm": ">=11"
   },
-  "packageManager": "pnpm@11.9.0+sha512.bd682d5d03fe525ef7c9fd6780c6884d1e756ac4c9c9fe00c538782824310dcf90e3ddc4f53835f06dfaebd5085e41855e0bcbb3b60de2ac5bbab89e5036f03b",
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
   "renovate": {
     "rangeStrategy": "update-lockfile",
     "rebaseWhen": "behind-base-branch",
@@ -118,6 +118,36 @@
           "lockFileMaintenance"
         ],
         "minimumReleaseAge": null
+      },
+      {
+        "description": "Keep the vitepress>vite override on vite 6: vitepress 1.6 does not build with vite 8 (#5173). Lift with vitepress 2.",
+        "matchDepNames": [
+          "vitepress>vite"
+        ],
+        "allowedVersions": "<7"
+      },
+      {
+        "description": "Keep @inquirer/core on 12: 13 and later need Node ^22.22.2, above engines (>=22.18.0) and the stock Node of Ubuntu 26.04 (22.22.1) (#5264). Lift with the Node floor.",
+        "matchDepNames": [
+          "@inquirer/core"
+        ],
+        "allowedVersions": "<13"
+      },
+      {
+        "description": "Keep @types/node, the Node of the tooling (.mise.toml, setup-node) and the container image on the oldest Node major in engines. The types then offer no APIs that the minimum Node lacks, and releases and the image run on a supported Node. Matched by depName: setup-node's packageName is actions/node-versions. Raise the cap together with engines.",
+        "matchDepNames": [
+          "@types/node",
+          "node",
+          "docker.io/library/node"
+        ],
+        "allowedVersions": "<23"
+      },
+      {
+        "description": "Widen peer dependency ranges on a new major (^4 || ^5 becomes ^4 || ^5 || ^6) instead of replacing them. The global update-lockfile strategy falls back to replace, and a replaced peer range breaks npm installs (ERESOLVE) for users still on an older major. Narrow the ranges deliberately in a breaking release.",
+        "matchDepTypes": [
+          "peerDependencies"
+        ],
+        "rangeStrategy": "widen"
       }
     ]
   }

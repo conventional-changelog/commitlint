@@ -42,13 +42,23 @@ Please consider these guidelines when filing a pull request:
 
 A pull request is driven by its author. When you receive review feedback — whether from a maintainer or an automated reviewer — please either address it or reply explaining why you'd skip it, so the PR can keep moving. If anything is unclear, just ask; we're happy to help.
 
+### AI-assisted contributions
+
+AI tools are welcome, and this repo has an [AGENTS.md](../AGENTS.md) for them. A person is still responsible for every pull request:
+
+- Open it yourself, and read and run the change before you do.
+- Make sure the description is true: any output you show comes from a real run.
+- Answer review questions yourself.
+
+We close pull requests that look like they come from an unattended agent, or from an account that opens pull requests across many projects at once, without reviewing them.
+
 ### Coding Rules
 
 To keep the code base of commitlint neat and tidy the following rules apply to every change
 
 > Coding standards
 
-- `prettier` is king
+- `oxfmt` is king
 - Favor micro library over swiss army knives (rimraf, ncp vs. fs-extra)
 - Be awesome
 
@@ -83,7 +93,6 @@ The required version is pinned in `package.json` (`packageManager` field); the
 easiest ways to install it are:
 
 - [mise](https://mise.jdx.dev/): `mise install` (uses `.mise.toml`)
-- [corepack](https://nodejs.org/api/corepack.html): `corepack enable` (ships with Node)
 - [direct install](https://pnpm.io/installation)
 
 After cloning the repo run
@@ -146,6 +155,21 @@ For more information refer to [vitepress documentation](https://vitepress.dev).
 
 ## Publishing a release
 
+Releases are published from GitHub Actions with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token or one-time password is needed.
+
+1. Run the [Release PR workflow](https://github.com/conventional-changelog/commitlint/actions/workflows/release-pr.yml) on `master`. Leave `bump` on `conventional` to pick the version from the commits since the last tag, or choose `patch`, `minor` or `major`. `prerelease` makes a `-next.N` version on the `next` dist-tag, and `graduate` turns a prerelease into the stable version.
+1. It opens a `chore(release): vX.Y.Z` pull request with the version bumps and changelogs. While it is open, every push to `master` regenerates it, so it always contains everything that was merged. Review it.
+1. Merge it with "Merge when ready". This starts the [Release workflow](https://github.com/conventional-changelog/commitlint/actions/workflows/release.yml).
+1. Approve its deployment to the `release` environment: open the run and click "Review deployments". The workflow then publishes every package version that is not on npm yet, tags the commit, creates the GitHub release and, for stable versions, starts the container build.
+1. Check the GitHub release notes. They are GitHub's generated notes sorted by commit type, without the chores by bots (`scripts/release-notes.js`). Edit the release if something needs a manual touch, such as a heads-up for a major version.
+1. Post in the [commitlint Slack-channel][12]
+
+If publishing fails part way, fix the cause and run the Release workflow again from the Actions tab. It releases the commit that last changed `lerna.json`, only publishes what is still missing, and stops once the GitHub release exists. If only the container build failed, run the container build workflow on the release tag.
+
+### Publishing by hand
+
+Only needed if the workflows can't be used, for example when a new package has to be published for the first time (trusted publishing can only be set up for a package that already exists on npm).
+
 ```sh
 npm login
 mise install
@@ -161,32 +185,7 @@ pnpm test
 pnpm run publish --otp <one-time password>
 ```
 
-If something in between fails (like a new package was added and needs to be published for the
-first time but you forgot) you can use `lerna publish from-package` to publish anything that
-has not been published yet.
-
-### Create GitHub release
-
-1. Copy changelog entry for the new version
-1. Create release for the new tag: https://github.com/conventional-changelog/commitlint/releases
-1. Post in the [commitlint Slack-channel][12]
-
-### Publish a `next` release (or i.e. patch release)
-
-```sh
-npm login
-mise install
-```
-
-```sh
-pnpm clean
-pnpm install
-pnpm build
-pnpm test
-pnpm lerna publish --conventional-commits --dist-tag [`next` | `next` | `[release-vXX(BRANCH)]`] --otp <one-time password>
-```
-
-If for some reason this stops in between, you can manually publish missing packages like this:
+If something in between fails you can use `lerna publish from-package` to publish anything that has not been published yet, or publish single packages:
 
 ```sh
 npm publish <package-name> --tag [`latest` | `next` | `[release-vXX(BRANCH)]`] --otp <one-time password>
@@ -201,6 +200,12 @@ npm publish [PACKAGE_NAME] --access public
 ```
 
 From within the folder first i.e. `cd @commitlint/new-packages`.
+
+Then let the Release workflow publish its next versions (npm 11.15 or newer):
+
+```sh
+npm trust github [PACKAGE_NAME] --file release.yml --repo conventional-changelog/commitlint --env release --allow-publish
+```
 
 #### Move `next` to `latest`
 
