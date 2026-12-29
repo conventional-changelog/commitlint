@@ -162,6 +162,64 @@ test("should still reject multiple values for type", async () => {
 	}
 });
 
+test("should respect scope-delimiter-style when validating multiple scopes", async () => {
+	const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+	testConfig.rules["scope-enum"] = [2, "always", ["cli", "core", "prompt"]];
+	testConfig.rules["scope-delimiter-style"] = [2, "always", [","]];
+	try {
+		const rejected = await input(
+			{},
+			stub({
+				type: "fix",
+				scope: "cli/prompt",
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			}),
+		);
+		expect(rejected).toEqual("");
+		expect(spy).toHaveBeenCalledTimes(1);
+
+		const accepted = await input(
+			{},
+			stub({
+				type: "fix",
+				scope: "cli,prompt",
+				subject: "subject",
+				body: "body",
+				footer: "footer",
+			}),
+		);
+		expect(accepted).toEqual("fix(cli,prompt): subject\n\nbody\n\nfooter");
+	} finally {
+		delete testConfig.rules["scope-enum"];
+		delete testConfig.rules["scope-delimiter-style"];
+		spy.mockRestore();
+	}
+});
+
+test("should apply scope-case to each scope segment without changing delimiters", async () => {
+	const previousScopeCase = testConfig.rules["scope-case"];
+	testConfig.rules["scope-case"] = [2, "always", "kebab-case"];
+	let transformed = "";
+	try {
+		await input({}, async (promptConfig: InputCustomConfig) => {
+			if (promptConfig.name === "scope" && promptConfig.transformer) {
+				transformed = promptConfig.transformer("a,core", promptConfig.answers, {});
+				return "a,core";
+			}
+			return promptConfig.forceLeadingBlankFn(promptConfig.name === "type" ? "fix" : "text");
+		});
+		expect(transformed).toBe("a,core");
+	} finally {
+		if (previousScopeCase === undefined) {
+			delete testConfig.rules["scope-case"];
+		} else {
+			testConfig.rules["scope-case"] = previousScopeCase;
+		}
+	}
+});
+
 function stub(answers: Record<string, string>): PromptRunner {
 	return async (promptConfig: InputCustomConfig): Promise<string> => {
 		const answer = answers[promptConfig.name];

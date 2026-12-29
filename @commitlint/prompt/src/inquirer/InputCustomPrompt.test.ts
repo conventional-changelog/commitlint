@@ -135,3 +135,39 @@ test("tab completes second scope segment and clears previous error", async () =>
 	events.keypress("enter");
 	expect(await answer).toBe("cli,prompt");
 });
+
+test("tab completes a scope that contains a delimiter before splitting", async () => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "ui/button" }, { value: "badge" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type("ui/b");
+	events.keypress("tab");
+
+	expect(getScreen()).toContain("ui/button");
+
+	events.keypress("enter");
+	expect(await answer).toBe("ui/button");
+});
+
+test("tab advances an exact match that is a prefix of another option", async () => {
+	const { answer, events, getScreen } = await render(InputCustomPrompt as any, {
+		...baseConfig,
+		name: "scope",
+		message: "scope:",
+		tabCompletion: [{ value: "core" }, { value: "core-utils" }],
+		tabCompletionDelimiters: ["/", "\\", ","],
+	});
+
+	events.type("core");
+	events.keypress("tab");
+
+	expect(getScreen()).toContain("core-utils");
+
+	events.keypress("enter");
+	expect(await answer).toBe("core-utils");
+});
