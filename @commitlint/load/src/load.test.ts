@@ -694,3 +694,11 @@ test("explains a config file saved as UTF-16", async () => {
 
 	await expect(load({}, { cwd })).rejects.toThrow("is saved as UTF-16");
 });
+
+test("keeps the syntax error of a JSON config file saved as UTF-16", async () => {
+	const cwd = await git.bootstrap();
+	const file = path.join(cwd, ".commitlintrc.json");
+	writeFileSync(file, '\uFEFF{ "extends": [ }', "utf16le");
+
+	await expect(load({}, { cwd })).rejects.toThrow("JSON Error in");
+});
