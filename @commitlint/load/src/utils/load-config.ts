@@ -12,6 +12,7 @@ export interface LoadConfigResult {
 
 const moduleName = "commitlint";
 const searchStrategy = "global";
+const scriptExtensions = [".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"];
 
 function isUtf16(filepath: string): boolean {
 	const start = readFileSync(filepath).subarray(0, 2).toString("hex");
@@ -75,7 +76,11 @@ export async function loadConfig(
 	const explore = explicitPath ? explorer.load : explorer.search;
 	const searchPath = explicitPath ? explicitPath : cwd;
 	const local = await explore(searchPath).catch((error) => {
-		if (error.filepath && isUtf16(error.filepath)) {
+		if (
+			error.filepath &&
+			scriptExtensions.includes(path.extname(error.filepath)) &&
+			isUtf16(error.filepath)
+		) {
 			throw new Error(
 				`${error.filepath} is saved as UTF-16. Open it in your editor and save it with the encoding UTF-8.`,
 				{ cause: error },
