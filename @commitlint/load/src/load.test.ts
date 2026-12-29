@@ -686,3 +686,11 @@ describe("seed arrays replace arrays from the config file", () => {
 		expect(actual.plugins).toStrictEqual({ example: plugin, "@scope/example": scopedPlugin });
 	});
 });
+
+test("explains a config file saved as UTF-16", async () => {
+	const cwd = await git.bootstrap();
+	const file = path.join(cwd, "commitlint.config.mjs");
+	writeFileSync(file, "\uFEFFexport default {};", "utf16le");
+
+	await expect(load({}, { cwd })).rejects.toThrow("is saved as UTF-16");
+});
