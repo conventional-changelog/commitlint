@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { cosmiconfig, type Loader, defaultLoaders } from "cosmiconfig";
@@ -11,6 +12,12 @@ export interface LoadConfigResult {
 
 const moduleName = "commitlint";
 const searchStrategy = "global";
+const scriptExtensions = [".js", ".cjs", ".mjs", ".ts", ".cts", ".mts"];
+
+function isUtf16(filepath: string): boolean {
+	const start = readFileSync(filepath).subarray(0, 2).toString("hex");
+	return start === "fffe" || start === "feff";
+}
 
 export async function loadConfig(
 	cwd: string,
@@ -68,7 +75,19 @@ export async function loadConfig(
 	const explicitPath = configPath ? path.resolve(cwd, configPath) : undefined;
 	const explore = explicitPath ? explorer.load : explorer.search;
 	const searchPath = explicitPath ? explicitPath : cwd;
-	const local = await explore(searchPath);
+	const local = await explore(searchPath).catch((error) => {
+		if (
+			error.filepath &&
+			scriptExtensions.includes(path.extname(error.filepath)) &&
+			isUtf16(error.filepath)
+		) {
+			throw new Error(
+				`${error.filepath} is saved as UTF-16. Open it in your editor and save it with the encoding UTF-8.`,
+				{ cause: error },
+			);
+		}
+		throw error;
+	});
 
 	if (local) {
 		return local;
