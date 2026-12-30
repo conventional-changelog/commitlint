@@ -231,7 +231,7 @@ importers:
         version: 1.6.4(@algolia/client-search@5.68.0)(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(search-insights@2.17.3)(typescript@7.1.2)(yaml@2.9.1)
       vitepress-plugin-llms:
         specifier: ^1.13.1
-        version: 1.15.0(supports-color@7.2.0)
+        version: 1.16.0(supports-color@7.2.0)
       vitepress-plugin-tabs:
         specifier: ^0.9.0
         version: 0.9.1(vitepress@1.6.4(@algolia/client-search@5.68.0)(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(search-insights@2.17.3)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
@@ -4663,8 +4663,8 @@ packages:
       yaml:
         optional: true
 
-  vitepress-plugin-llms@1.15.0:
-    resolution: {integrity: sha512-WuYhR+WCNJSwSlZFdkisS94/7o1Tt+DSngUgq65zxCDM7CroquAGzuNl3BQhAaXno2uoBTmjzDD47LzRwsFhww==}
+  vitepress-plugin-llms@1.16.0:
+    resolution: {integrity: sha512-T5kqG6ANrzitqMOu7Sl5oAx6K9MNM2KlnafGISPp2YRVkBXC2WQkC/Nhw4aYJWtfk75W/2TjeX4HB41MWoyd/A==}
     engines: {node: '>=18'}
 
   vitepress-plugin-tabs@0.9.1:
@@ -8570,7 +8570,7 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitepress-plugin-llms@1.15.0(supports-color@7.2.0):
+  vitepress-plugin-llms@1.16.0(supports-color@7.2.0):
     dependencies:
       '@11ty/gray-matter': 3.1.1
       markdown-it: 14.4.0
