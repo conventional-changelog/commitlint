@@ -19,5 +19,6 @@ export default function isIgnored(commit: string = "", opts: IsIgnoredOptions = 
 	}
 
 	const base = opts.defaults === false ? [] : wildcards;
-	return [...base, ...ignores].some((w) => w(commit));
+	const user = opts.user ?? "";
+	return [...base, ...ignores].some((w) => w(commit, user));
 }

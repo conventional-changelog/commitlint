@@ -1,3 +1,4 @@
+import { Matcher } from "./is-ignored.js";
 import { UserPromptConfig } from "./prompt.js";
 import { AsyncRule, Rule, RuleConfigQuality, RulesConfig, SyncRule } from "./rules.js";
 
@@ -19,7 +20,7 @@ export interface UserConfig {
 	formatter?: string;
 	rules?: Partial<RulesConfig>;
 	parserPreset?: string | ParserPreset | Promise<ParserPreset>;
-	ignores?: ((commit: string) => boolean)[];
+	ignores?: Matcher[];
 	defaultIgnores?: boolean;
 	plugins?: (string | Plugin)[];
 	helpUrl?: string;
@@ -34,7 +35,7 @@ export interface QualifiedConfig {
 	formatter: string;
 	rules: QualifiedRules;
 	parserPreset?: ParserPreset;
-	ignores?: ((commit: string) => boolean)[];
+	ignores?: Matcher[];
 	defaultIgnores?: boolean;
 	plugins: PluginRecords;
 	helpUrl: string;

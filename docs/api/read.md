@@ -23,6 +23,18 @@ type Range = {
 };
 
 read(range: Range) => Promise<string[]>
+
+type Commit = {
+  /* The commit message */
+  message: string;
+  /*
+   * The commit author as `Name <email>`, or an empty string when the
+   * author is not known, for example for an edit file
+   */
+  user: string;
+};
+
+readCommits(range: Range) => Promise<Commit[]>
 ```
 
 ## Import
@@ -78,4 +90,37 @@ console.info(result);
 // => ['I did something\n\n']
 
 const multi = await read({ from: "HEAD~2", path: ["packages/a", "packages/b"] });
+```
+
+### Read commits with their authors
+
+`readCommits` returns the same messages as `read`, each with the author of
+the commit. Pass `user` on to `lint` so ignore matchers can skip commits
+from certain users.
+
+```js
+import { readCommits } from "@commitlint/read";
+import lint from "@commitlint/lint";
+
+const commits = await readCommits({ from: "HEAD~2" });
+console.info(commits);
+// => [
+//   { message: 'I did something\n\n', user: 'ava <test@example.com>' },
+//   { message: 'Initial commit\n\n', user: 'ava <test@example.com>' }
+// ]
+
+const reports = await Promise.all(
+  commits.map((commit) =>
+    lint(
+      commit.message,
+      {},
+      {
+        user: commit.user,
+        ignores: [
+          (message, user) => user.includes("49699333+dependabot[bot]@users.noreply.github.com"),
+        ],
+      },
+    ),
+  ),
+);
 ```

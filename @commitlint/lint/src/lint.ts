@@ -25,7 +25,13 @@ export default async function lint(
 	// newlines git leaves behind. Only the end is trimmed, since the default matchers
 	// are anchored to the start, and `message` itself is left alone because rules such
 	// as body-leading-blank read its blank lines back off `parsed.raw`.
-	if (isIgnored(message?.trimEnd(), { defaults: opts.defaultIgnores, ignores: opts.ignores })) {
+	if (
+		isIgnored(message?.trimEnd(), {
+			defaults: opts.defaultIgnores,
+			ignores: opts.ignores,
+			user: opts.user,
+		})
+	) {
 		return {
 			valid: true,
 			errors: [],

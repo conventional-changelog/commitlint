@@ -6,7 +6,7 @@ import util from "node:util";
 
 import lint from "@commitlint/lint";
 import load, { resolveFromSilent, resolveGlobalSilent } from "@commitlint/load";
-import read from "@commitlint/read";
+import { readCommits, type ReadCommit } from "@commitlint/read";
 import type {
 	Formatter,
 	LintOptions,
@@ -274,12 +274,14 @@ async function main(args: MainArgs): Promise<void> {
 		throw err;
 	}
 
-	let input: string | string[];
+	let input: ReadCommit[];
 	if (fromStdin) {
-		input = await stdin();
+		// A message on stdin has no commit behind it, so its author is unknown
+		// and ignore matchers see an empty user for it.
+		input = [{ message: await stdin(), user: "" }];
 	} else {
 		try {
-			input = await read({
+			input = await readCommits({
 				to: flags.to,
 				from: flags.from,
 				fromLastTag: flags["from-last-tag"],
@@ -297,10 +299,9 @@ async function main(args: MainArgs): Promise<void> {
 		}
 	}
 
-	const messages = (Array.isArray(input) ? input : [input])
-		.filter((message) => typeof message === "string")
-		.filter((message) => message.trim() !== "")
-		.filter(Boolean);
+	const messages = input.filter(
+		(commit) => typeof commit.message === "string" && commit.message.trim() !== "",
+	);
 
 	if (messages.length === 0 && !checkFromRepository(flags)) {
 		const err = new CliError(
@@ -339,7 +340,9 @@ async function main(args: MainArgs): Promise<void> {
 		opts.parserOpts.commentChar = await getGitCommentString(flags.cwd);
 	}
 
-	const results = await Promise.all(messages.map((message) => lint(message, loaded.rules, opts)));
+	const results = await Promise.all(
+		messages.map((commit) => lint(commit.message, loaded.rules, { ...opts, user: commit.user })),
+	);
 
 	let isRulesEmpty = false;
 	if (Object.keys(loaded.rules).length === 0) {

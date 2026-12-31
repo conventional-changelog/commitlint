@@ -39,8 +39,9 @@ type RuleImplementation = (parsed: any, when?: RuleCondition, value?: any) => Ru
 type Options = {
   parserOpts?: any;
   plugins?: {[pluginName: string]: {rules: {[ruleName: string]: RuleImplementation}}};
-  ignores?: ((commit: string) => boolean)[];
+  ignores?: ((commit: string, user: string) => boolean)[];
   defaultIgnores?: boolean;
+  user?: string;
 };
 
 lint(message: string, rules: {[ruleName: string]: Rule}, opts?: Options) => Promise<Report>;
@@ -108,7 +109,7 @@ console.log(report);
 
 ## Load configuration
 
-`lint` knows only the built-in rules. Pass the loaded `plugins` too, or `lint` throws `Found rules without implementation` for rules that come from plugins. Pass `ignores` and `defaultIgnores` so ignored commits (merges, reverts, your own matchers) are skipped, like the CLI does.
+`lint` knows only the built-in rules. Pass the loaded `plugins` too, or `lint` throws `Found rules without implementation` for rules that come from plugins. Pass `ignores` and `defaultIgnores` so ignored commits (merges, reverts, your own matchers) are skipped, like the CLI does. Ignore matchers are called with the commit message and the commit author as `Name <email>`. Pass that author as the `user` option when you know it, for example from `readCommits` in `@commitlint/read`. Without it, matchers see an empty string as the user.
 
 ```js
 import load from "@commitlint/load";

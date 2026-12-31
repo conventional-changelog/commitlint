@@ -1,9 +1,18 @@
 import { parseArgs } from "node:util";
 
-import { getHistoryCommits, type HistoryCommitsOptions } from "./get-history-commits.js";
+import {
+	authorFormat,
+	getHistoryCommits,
+	splitAuthor,
+	type HistoryCommitsOptions,
+	type ReadCommit,
+} from "./get-history-commits.js";
+
 import { getEditCommit } from "./get-edit-commit.js";
 
 import { x } from "tinyexec";
+
+export type { ReadCommit };
 
 interface GetCommitMessageOptions {
 	cwd?: string;
@@ -38,17 +47,27 @@ function optionValue(name: string, value: string | boolean | undefined): string 
 export default async function getCommitMessages(
 	settings: GetCommitMessageOptions,
 ): Promise<string[]> {
+	const commits = await readCommits(settings);
+	return commits.map((commit) => commit.message);
+}
+
+// Get commits with their authors, for callers that need to know who wrote
+// each commit, for example to ignore commits from certain users.
+export async function readCommits(settings: GetCommitMessageOptions): Promise<ReadCommit[]> {
 	const { cwd, fromLastTag, to, last, edit, gitLogArgs, path } = settings;
 	let from = settings.from;
 
 	if (edit) {
-		return getEditCommit(cwd, edit);
+		// An edit file holds a message that has not been committed yet, so
+		// there is no author to report.
+		const messages = await getEditCommit(cwd, edit);
+		return messages.map((message) => ({ message, user: "" }));
 	}
 
 	const normalizedPaths = normalizePaths(path);
 
 	if (last) {
-		const args = ["log", "-1", "--pretty=format:%B"];
+		const args = ["log", "-1", `--pretty=format:${authorFormat}`];
 		if (normalizedPaths) {
 			args.push("--", ...normalizedPaths);
 		}
@@ -63,11 +82,15 @@ export default async function getCommitMessages(
 				return [];
 			}
 		}
+		if (gitCommandResult.stdout === "") {
+			return [{ message: "", user: "" }];
+		}
+		const { message, user } = splitAuthor(gitCommandResult.stdout);
 		// Keep the message as committed apart from the final newline.
-		let output = gitCommandResult.stdout.replace(/\r?\n$/, "");
+		let output = message.replace(/\r?\n$/, "");
 		// strip output of extra quotation marks ("")
 		if (output[0] == '"' && output[output.length - 1] == '"') output = output.slice(1, -1);
-		return [output];
+		return [{ message: output, user }];
 	}
 
 	if (!from && fromLastTag) {

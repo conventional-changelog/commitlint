@@ -14,6 +14,8 @@ export interface LintOptions {
 	defaultIgnores?: IsIgnoredOptions["defaults"];
 	/** Additional commits to ignore, defined by ignore matchers  */
 	ignores?: IsIgnoredOptions["ignores"];
+	/** The commit author as `Name <email>`, passed to ignore matchers */
+	user?: IsIgnoredOptions["user"];
 	/** The parser configuration to use when linting the commit */
 	parserOpts?: Options;
 	/** A custom parser function, used instead of the default conventional-commits-parser */

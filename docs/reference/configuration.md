@@ -73,8 +73,17 @@ const Configuration = {
    *
    * To see full list, check https://github.com/conventional-changelog/commitlint/blob/master/%40commitlint/is-ignored/src/defaults.ts.
    * To disable those ignores and run rules always, set `defaultIgnores: false` as shown below.
+   *
+   * Each function is called with the commit message and the commit author
+   * as `Name <email>`, so commits from certain users can be ignored too.
+   * The author is an empty string when it is not known, for example for a
+   * message read from stdin or an edit file. It is filled in for commits
+   * read from git history, such as with `--from`/`--to` or `--last`.
    */
-  ignores: [(commit) => commit === ""],
+  ignores: [
+    (commit) => commit === "",
+    (commit, user) => user.includes("49699333+dependabot[bot]@users.noreply.github.com"),
+  ],
   /*
    * Whether commitlint uses the default ignore rules, see the description above.
    */
