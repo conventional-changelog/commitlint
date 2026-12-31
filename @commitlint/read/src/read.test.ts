@@ -4,7 +4,7 @@ import path from "node:path";
 import { fix, git } from "@commitlint/test";
 import { x } from "tinyexec";
 
-import read from "./read.js";
+import read, { readCommits } from "./read.js";
 
 test("get edit commit message specified by the `edit` flag", async () => {
 	const cwd: string = await git.bootstrap();
@@ -425,4 +425,62 @@ test("resolves relative path from a subdirectory cwd", async () => {
 
 	const actual = await read({ cwd: path.join(cwd, "packages/a"), path: "." });
 	expect(actual).toEqual(["feat(a): add a\n\n"]);
+});
+
+test("readCommits returns the author of history commits", async () => {
+	const cwd: string = await git.bootstrap();
+	await x("git", ["commit", "--allow-empty", "-m", "alpha"], {
+		nodeOptions: { cwd },
+	});
+	await x(
+		"git",
+		[
+			"commit",
+			"--allow-empty",
+			"--author=dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+			"-m",
+			"bump lodash",
+		],
+		{ nodeOptions: { cwd } },
+	);
+
+	expect(await readCommits({ cwd })).toEqual([
+		{
+			message: "bump lodash\n\n",
+			user: "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+		},
+		{ message: "alpha\n\n", user: "ava <test@example.com>" },
+	]);
+	expect(await read({ cwd })).toEqual(["bump lodash\n\n", "alpha\n\n"]);
+});
+
+test("readCommits returns the author of the last commit", async () => {
+	const cwd: string = await git.bootstrap();
+	await x(
+		"git",
+		[
+			"commit",
+			"--allow-empty",
+			"--author=dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+			"-m",
+			"bump lodash",
+		],
+		{ nodeOptions: { cwd } },
+	);
+
+	expect(await readCommits({ cwd, last: true })).toEqual([
+		{
+			message: "bump lodash",
+			user: "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+		},
+	]);
+});
+
+test("readCommits returns an empty user for an edit commit", async () => {
+	const cwd: string = await git.bootstrap();
+	await fs.writeFile(path.join(cwd, "commit-msg-file"), "foo");
+
+	expect(await readCommits({ edit: "commit-msg-file", cwd })).toEqual([
+		{ message: "foo\n", user: "" },
+	]);
 });

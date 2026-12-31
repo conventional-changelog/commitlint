@@ -216,3 +216,35 @@ test("should throw error if any element of ignores is not a function", () => {
 		} as any);
 	}).toThrow("ignores must be array of type function, received items of type:");
 });
+
+test("should pass the user to custom ignores", () => {
+	const ignores = [
+		(_commit: string, user: string) =>
+			user.includes("49699333+dependabot[bot]@users.noreply.github.com"),
+	];
+	expect(
+		isIgnored("bump lodash", {
+			ignores,
+			user: "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+		}),
+	).toBe(true);
+	expect(
+		isIgnored("bump lodash", {
+			ignores,
+			user: "ava <test@example.com>",
+		}),
+	).toBe(false);
+});
+
+test("should pass an empty user to custom ignores when no user is given", () => {
+	let seen: string | undefined;
+	isIgnored("feat: thing", {
+		ignores: [
+			(_commit, user) => {
+				seen = user;
+				return false;
+			},
+		],
+	});
+	expect(seen).toBe("");
+});

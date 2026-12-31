@@ -91,7 +91,7 @@ test("positive on custom ignored message with trailing newlines", async () => {
 test("passes the message without trailing whitespace to ignore matchers", async () => {
 	const matcher = vi.fn(() => false);
 	await lint("feat: thing\n\nbody\n\n", {}, { ignores: [matcher] });
-	expect(matcher).toHaveBeenCalledWith("feat: thing\n\nbody");
+	expect(matcher).toHaveBeenCalledWith("feat: thing\n\nbody", "");
 });
 
 test("keeps leading whitespace in the message passed to ignore matchers", async () => {
@@ -99,7 +99,7 @@ test("keeps leading whitespace in the message passed to ignore matchers", async 
 	// the start would start ignoring messages that are linted today.
 	const matcher = vi.fn(() => false);
 	await lint("\nfeat: thing\n\n", {}, { ignores: [matcher] });
-	expect(matcher).toHaveBeenCalledWith("\nfeat: thing");
+	expect(matcher).toHaveBeenCalledWith("\nfeat: thing", "");
 });
 
 test("negative on a semver message behind a leading blank line", async () => {
@@ -120,7 +120,39 @@ test("positive on whitespace only message and the documented empty ignore matche
 			{ ignores: [matcher] },
 		),
 	).resolves.toMatchObject({ valid: true });
-	expect(matcher).toHaveBeenCalledWith("");
+	expect(matcher).toHaveBeenCalledWith("", "");
+});
+
+test("positive on a message ignored by user and broken rule", async () => {
+	const actual = await lint(
+		"bump lodash",
+		{
+			"type-empty": [RuleConfigSeverity.Error, "never"],
+		},
+		{
+			ignores: [
+				(_commit, user) => user.includes("49699333+dependabot[bot]@users.noreply.github.com"),
+			],
+			user: "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+		},
+	);
+	expect(actual.valid).toBe(true);
+});
+
+test("negative on a message from a user that is not ignored", async () => {
+	const actual = await lint(
+		"bump lodash",
+		{
+			"type-empty": [RuleConfigSeverity.Error, "never"],
+		},
+		{
+			ignores: [
+				(_commit, user) => user.includes("49699333+dependabot[bot]@users.noreply.github.com"),
+			],
+			user: "ava <test@example.com>",
+		},
+	);
+	expect(actual.valid).toBe(false);
 });
 
 test("reports the message as given for ignored messages", async () => {

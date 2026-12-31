@@ -714,6 +714,58 @@ test("should not skip linting if an edit mode message does not match an exact ig
 	expect(result.exitCode).toBe(ExitCode.CommitlintErrorDefault);
 });
 
+test("should skip linting the last commit if its author matches ignores config", async () => {
+	const cwd = await gitBootstrap("fixtures/ignores-by-user");
+	await x(
+		"git",
+		[
+			"commit",
+			"--allow-empty",
+			"--author=dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+			"-m",
+			"bump lodash",
+		],
+		{ nodeOptions: { cwd } },
+	);
+	const result = cli(["--last"], { cwd })();
+	await result;
+	expect(result.exitCode).toBe(ExitCode.CommitlintDefault);
+});
+
+test("should not skip linting the last commit if its author does not match ignores config", async () => {
+	const cwd = await gitBootstrap("fixtures/ignores-by-user");
+	await x("git", ["commit", "--allow-empty", "-m", "bump lodash"], {
+		nodeOptions: { cwd },
+	});
+	const result = cli(["--last"], { cwd })();
+	await result;
+	expect(result.exitCode).toBe(ExitCode.CommitlintErrorDefault);
+});
+
+test("should skip only the commits whose author matches ignores config in a range", async () => {
+	const cwd = await gitBootstrap("fixtures/ignores-by-user");
+	await x("git", ["commit", "--allow-empty", "-m", "type(scope): initial"], {
+		nodeOptions: { cwd },
+	});
+	await x("git", ["commit", "--allow-empty", "-m", "type(scope): thing"], {
+		nodeOptions: { cwd },
+	});
+	await x(
+		"git",
+		[
+			"commit",
+			"--allow-empty",
+			"--author=dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+			"-m",
+			"bump lodash",
+		],
+		{ nodeOptions: { cwd } },
+	);
+	const result = cli(["--from", "HEAD~2"], { cwd })();
+	await result;
+	expect(result.exitCode).toBe(ExitCode.CommitlintDefault);
+});
+
 test("should not skip linting if defaultIgnores is false", async () => {
 	const cwd = await gitBootstrap("fixtures/default-ignores-false");
 	const result = cli([], { cwd })("fixup! foo: bar");
