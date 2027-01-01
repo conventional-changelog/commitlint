@@ -19,7 +19,9 @@ const isSemver = (c: string): boolean => {
 const test = (r: RegExp): ((c: string) => boolean) => r.test.bind(r);
 
 export const wildcards: Matcher[] = [
-	test(/^((Merge pull request)|(Merge (.*?) into (.*?)|(Merge branch (.*?)))(?:\r?\n|$))/),
+	test(
+		/^((Merge pull request)|(Merge (.*?) into (.*?)|(Merge branch (.*?))|(Merge (branches|commits?|tags) '(.*?)))(?:\r?\n|$))/,
+	),
 	test(/^(Merge tag (.*?))(?:\r?\n|$)/),
 	test(/^(R|r)evert (.*)/),
 	test(/^(R|r)eapply (.*)/),
