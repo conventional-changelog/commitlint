@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.4.0](https://github.com/conventional-changelog/commitlint/compare/v21.3.0...v21.4.0) (2027-01-02)
+
+### Bug Fixes
+
+* **prompt-cli:** report git failures ([#5262](https://github.com/conventional-changelog/commitlint/issues/5262)) ([94077bb](https://github.com/conventional-changelog/commitlint/commit/94077bbd9ca53c712a5d3b6b57132c4cf8f20812)), closes [#5230](https://github.com/conventional-changelog/commitlint/issues/5230)
+* **prompt:** migrate from legacy inquirer to @inquirer/core ([#5263](https://github.com/conventional-changelog/commitlint/issues/5263)) ([7c6b0be](https://github.com/conventional-changelog/commitlint/commit/7c6b0be517cecd95d95a6fff2ea433713950e4ad))
+
+
 # [21.3.0](https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0) (2026-11-28)
 
 ### Features
