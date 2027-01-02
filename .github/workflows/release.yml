@@ -176,11 +176,9 @@ jobs:
 
       # Tags created with GITHUB_TOKEN don't trigger other workflows, so start
       # the container build here. Only for stable versions: the image installs
-      # the `latest` packages from npm. npm's CDN can take a few minutes to
-      # serve every new tarball, hence the wait. If it fails, run the
-      # container build workflow by hand on the tag.
+      # the `latest` packages from npm. The container build waits until npm
+      # serves them. If it fails, run the container build workflow by hand on
+      # the tag.
       - name: Start container build
         if: needs.check.outputs.dist-tag == 'latest'
-        run: |
-          sleep 300
-          gh workflow run container-build.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+        run: gh workflow run container-build.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
