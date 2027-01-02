@@ -106,9 +106,13 @@ jobs:
         run: pnpm build
 
       # lerna exchanges the GitHub OIDC token for npm credentials itself and
-      # adds provenance for public repositories.
+      # adds provenance for public repositories. It logs why an exchange failed
+      # only at verbose level, then publishes without credentials (E404).
+      # --ignore-scripts: after publishing, lerna would run the root `publish`
+      # script (`npm whoami && lerna publish`). The published packages have no
+      # lifecycle scripts.
       - name: Publish to npm
-        run: pnpm lerna publish from-package --dist-tag "$DIST_TAG" --yes
+        run: pnpm lerna publish from-package --dist-tag "$DIST_TAG" --yes --ignore-scripts --loglevel verbose
 
       # Annotated, because lerna finds the last release with `git describe`,
       # which ignores lightweight tags.
