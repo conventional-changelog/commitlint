@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.4.0](https://github.com/conventional-changelog/commitlint/compare/v21.3.0...v21.4.0) (2027-01-02)
+
+### Features
+
+* **cli:** expose staged files to plugin rules ([#5184](https://github.com/conventional-changelog/commitlint/issues/5184)) ([995867b](https://github.com/conventional-changelog/commitlint/commit/995867b256bac76d7f515e98b13118910d3c7741))
+
+
 # [21.3.0](https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0) (2026-11-28)
 
 ### Features

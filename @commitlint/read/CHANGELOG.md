@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.4.0](https://github.com/conventional-changelog/commitlint/compare/v21.3.0...v21.4.0) (2027-01-02)
+
+### Bug Fixes
+
+* **read:** read --skip and --since values given after a space ([#5261](https://github.com/conventional-changelog/commitlint/issues/5261)) ([636953d](https://github.com/conventional-changelog/commitlint/commit/636953d8f8c64c4fd57749d3cb27c7e33c804f45)), closes [#5249](https://github.com/conventional-changelog/commitlint/issues/5249) [#4706](https://github.com/conventional-changelog/commitlint/issues/4706)
+
+
 # [21.3.0](https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0) (2026-11-28)
 
 ### Bug Fixes

@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.4.0](https://github.com/conventional-changelog/commitlint/compare/v21.3.0...v21.4.0) (2027-01-02)
+
+### Bug Fixes
+
+* **cz-commitlint:** support commitizen 5 ([#5199](https://github.com/conventional-changelog/commitlint/issues/5199)) ([a6c7c59](https://github.com/conventional-changelog/commitlint/commit/a6c7c59ef4f4849e2af5809d618041e3c0e7efd3))
+* **cz-commitlint:** support commitizen 6 ([#5208](https://github.com/conventional-changelog/commitlint/issues/5208)) ([5331ee2](https://github.com/conventional-changelog/commitlint/commit/5331ee2c899bd38152b0f0938ff5a860d59908b2))
+* **cz-commitlint:** support inquirer 13 to 16 ([#4879](https://github.com/conventional-changelog/commitlint/issues/4879)) ([88b91ed](https://github.com/conventional-changelog/commitlint/commit/88b91edd6865141b7506dd73080d563b0fd84157)), closes [#4877](https://github.com/conventional-changelog/commitlint/issues/4877) [#4877](https://github.com/conventional-changelog/commitlint/issues/4877)
+
+
 # [21.3.0](https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0) (2026-11-28)
 
 ### Bug Fixes

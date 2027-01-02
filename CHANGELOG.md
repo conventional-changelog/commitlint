@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.4.0](https://github.com/conventional-changelog/commitlint/compare/v21.3.0...v21.4.0) (2027-01-02)
+
+### Bug Fixes
+
+* **cz-commitlint:** support commitizen 5 ([#5199](https://github.com/conventional-changelog/commitlint/issues/5199)) ([a6c7c59](https://github.com/conventional-changelog/commitlint/commit/a6c7c59ef4f4849e2af5809d618041e3c0e7efd3))
+* **cz-commitlint:** support commitizen 6 ([#5208](https://github.com/conventional-changelog/commitlint/issues/5208)) ([5331ee2](https://github.com/conventional-changelog/commitlint/commit/5331ee2c899bd38152b0f0938ff5a860d59908b2))
+* **cz-commitlint:** support inquirer 13 to 16 ([#4879](https://github.com/conventional-changelog/commitlint/issues/4879)) ([88b91ed](https://github.com/conventional-changelog/commitlint/commit/88b91edd6865141b7506dd73080d563b0fd84157)), closes [#4877](https://github.com/conventional-changelog/commitlint/issues/4877) [#4877](https://github.com/conventional-changelog/commitlint/issues/4877)
+* **load:** explain a config file saved as UTF-16 ([#5267](https://github.com/conventional-changelog/commitlint/issues/5267)) ([19641f8](https://github.com/conventional-changelog/commitlint/commit/19641f816df0daf018a847d4b1ef12fee69bef35))
+* **prompt-cli:** report git failures ([#5262](https://github.com/conventional-changelog/commitlint/issues/5262)) ([94077bb](https://github.com/conventional-changelog/commitlint/commit/94077bbd9ca53c712a5d3b6b57132c4cf8f20812)), closes [#5230](https://github.com/conventional-changelog/commitlint/issues/5230)
+* **prompt:** migrate from legacy inquirer to @inquirer/core ([#5263](https://github.com/conventional-changelog/commitlint/issues/5263)) ([7c6b0be](https://github.com/conventional-changelog/commitlint/commit/7c6b0be517cecd95d95a6fff2ea433713950e4ad))
+* **read:** read --skip and --since values given after a space ([#5261](https://github.com/conventional-changelog/commitlint/issues/5261)) ([636953d](https://github.com/conventional-changelog/commitlint/commit/636953d8f8c64c4fd57749d3cb27c7e33c804f45)), closes [#5249](https://github.com/conventional-changelog/commitlint/issues/5249) [#4706](https://github.com/conventional-changelog/commitlint/issues/4706)
+* **travis-cli:** propagate commitlint failure ([#5188](https://github.com/conventional-changelog/commitlint/issues/5188)) ([070f643](https://github.com/conventional-changelog/commitlint/commit/070f64330d376240e32874e54ff0dfe8e8d8dd0f))
+
+### Features
+
+* add commitlint-config-conventional as an alias of @commitlint/config-conventional ([#5252](https://github.com/conventional-changelog/commitlint/issues/5252)) ([05fc9e7](https://github.com/conventional-changelog/commitlint/commit/05fc9e7ff1c8342ef221a464f34f1ce2e4a49ca5))
+* **cli:** expose staged files to plugin rules ([#5184](https://github.com/conventional-changelog/commitlint/issues/5184)) ([995867b](https://github.com/conventional-changelog/commitlint/commit/995867b256bac76d7f515e98b13118910d3c7741))
+* **prompt:** support multiple scopes ([#5266](https://github.com/conventional-changelog/commitlint/issues/5266)) ([a9b2f81](https://github.com/conventional-changelog/commitlint/commit/a9b2f81422228cafa6386e91f5a6d3e21f74cc25))
+
+### Reverts
+
+* Revert "feat: add commitlint-config-conventional as an alias of @commitlint/config-conventional (#5252)" (#5260) ([87899bd](https://github.com/conventional-changelog/commitlint/commit/87899bd88ac9c5749407b1c18350e377fe4b92b6)), closes [#5252](https://github.com/conventional-changelog/commitlint/issues/5252) [#5260](https://github.com/conventional-changelog/commitlint/issues/5260)
+
+
 # [21.3.0](https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0) (2026-11-28)
 
 ### Bug Fixes

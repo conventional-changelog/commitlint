@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [21.4.0](https://github.com/conventional-changelog/commitlint/compare/v21.3.0...v21.4.0) (2027-01-02)
+
+### Bug Fixes
+
+* **cz-commitlint:** support commitizen 5 ([#5199](https://github.com/conventional-changelog/commitlint/issues/5199)) ([a6c7c59](https://github.com/conventional-changelog/commitlint/commit/a6c7c59ef4f4849e2af5809d618041e3c0e7efd3))
+* **cz-commitlint:** support commitizen 6 ([#5208](https://github.com/conventional-changelog/commitlint/issues/5208)) ([5331ee2](https://github.com/conventional-changelog/commitlint/commit/5331ee2c899bd38152b0f0938ff5a860d59908b2))
+* **prompt:** migrate from legacy inquirer to @inquirer/core ([#5263](https://github.com/conventional-changelog/commitlint/issues/5263)) ([7c6b0be](https://github.com/conventional-changelog/commitlint/commit/7c6b0be517cecd95d95a6fff2ea433713950e4ad))
+
+### Features
+
+* **prompt:** support multiple scopes ([#5266](https://github.com/conventional-changelog/commitlint/issues/5266)) ([a9b2f81](https://github.com/conventional-changelog/commitlint/commit/a9b2f81422228cafa6386e91f5a6d3e21f74cc25))
+
+
 # [21.3.0](https://github.com/conventional-changelog/commitlint/compare/v21.2.4...v21.3.0) (2026-11-28)
 
 ### Features
