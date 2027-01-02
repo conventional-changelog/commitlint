@@ -13,10 +13,12 @@ The interactive process is inspired by [cz-conventional-changelog](https://githu
 ### Configure commitizen adapter
 
 ```bash
-npm install --save-dev @commitlint/cz-commitlint commitizen inquirer@9  # inquirer is required as peer dependency
+npm install --save-dev @commitlint/cz-commitlint commitizen inquirer  # inquirer is required as peer dependency
 # or yarn
-yarn add -D @commitlint/cz-commitlint commitizen inquirer@9             # inquirer is required as peer dependency
+yarn add -D @commitlint/cz-commitlint commitizen inquirer             # inquirer is required as peer dependency
 ```
+
+npm picks an inquirer version that `@commitlint/cz-commitlint` supports. If Yarn or pnpm warns about the inquirer peer dependency, install a version from the range that `npm view @commitlint/cz-commitlint peerDependencies` prints.
 
 In package.json
 
