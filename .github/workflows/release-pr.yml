@@ -108,6 +108,12 @@ jobs:
         env:
           BUMP: ${{ needs.plan.outputs.bump }}
 
+      # lerna writes lerna.json without a final newline. oxfmt is called
+      # directly: pnpm refuses to run anything now that every package.json
+      # has changed (verifyDepsBeforeRun).
+      - name: Format the changed files
+        run: node_modules/.bin/oxfmt --ignore-path .oxfmtignore
+
       - name: Read version and release notes
         id: release
         run: |
@@ -125,7 +131,8 @@ jobs:
       # Commits are created through the GitHub API as the app, so they are signed.
       # The action commits locally first. The husky pre-commit hook would then
       # call pnpm, which refuses to run (verifyDepsBeforeRun) because lerna just
-      # changed every package.json. The release PR's CI runs the same checks.
+      # changed every package.json. "Format the changed files" does the hook's
+      # formatting; the release PR's CI runs the other checks.
       - name: Open or update the release PR
         uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         env:
