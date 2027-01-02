@@ -16,6 +16,11 @@ on:
       - lerna.json
   # Re-run after a failed publish: only versions missing on npm get published.
   workflow_dispatch:
+    inputs:
+      check-oidc:
+        description: "Only test the npm token exchange (trusted publishing), publish nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,9 +73,44 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+  # Prints the claims of the GitHub OIDC token that npm matches against the
+  # trusted publisher (not the token itself) and npm's answer to the token
+  # exchange for a few packages. Publishes nothing.
+  check-oidc:
+    if: github.repository == 'conventional-changelog/commitlint' && github.ref == 'refs/heads/master' && inputs.check-oidc
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - name: Test the npm token exchange
+        run: |
+          id_token() {
+            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=npm:registry.npmjs.org" | jq -r .value
+          }
+          token=$(id_token)
+          echo "::add-mask::$token"
+          node -e '
+            const claims = JSON.parse(Buffer.from(process.argv[1].split(".")[1], "base64url"));
+            const keys = ["repository", "repository_owner", "workflow_ref", "job_workflow_ref", "environment", "ref", "event_name", "sub", "runner_environment"];
+            console.log(JSON.stringify(Object.fromEntries(keys.map((key) => [key, claims[key]])), null, 2));
+          ' "$token"
+          for pkg in @commitlint/types @commitlint/cli commitlint; do
+            # A new ID token for each exchange, as lerna does.
+            token=$(id_token)
+            echo "::add-mask::$token"
+            code=$(curl -s -o "$RUNNER_TEMP/exchange.json" -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer $token" \
+              "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${pkg/\//%2f}")
+            # The exchanged npm token is never printed.
+            echo "$pkg: HTTP $code, $(jq -r 'if .token then "token received" else (.message // .error // tostring) end' "$RUNNER_TEMP/exchange.json")"
+            rm -f "$RUNNER_TEMP/exchange.json"
+          done
+
   publish:
     needs: check
-    if: needs.check.outputs.already-released != 'true'
+    if: needs.check.outputs.already-released != 'true' && !inputs.check-oidc
     runs-on: ubuntu-latest
     environment: release
     permissions:
