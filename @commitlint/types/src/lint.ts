@@ -2,7 +2,7 @@ import type { ParserOptions as Options } from "conventional-commits-parser";
 import { IsIgnoredOptions } from "./is-ignored.js";
 import { PluginRecords } from "./load.js";
 import type { Parser } from "./parse.js";
-import { RuleConfigSeverity, RuleConfigTuple } from "./rules.js";
+import { RuleConfigSeverity, RuleConfigTuple, RuleContext } from "./rules.js";
 
 export type LintRuleConfig = Record<
 	string,
@@ -19,6 +19,8 @@ export interface LintOptions {
 	/** A custom parser function, used instead of the default conventional-commits-parser */
 	parser?: Parser;
 
+	/** Additional input available to rules for this commit. */
+	ruleContext?: RuleContext;
 	plugins?: PluginRecords;
 	helpUrl?: string;
 }

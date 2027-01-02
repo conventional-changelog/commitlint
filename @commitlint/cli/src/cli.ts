@@ -332,6 +332,10 @@ async function main(args: MainArgs): Promise<void> {
 	if (loaded.defaultIgnores === false) {
 		opts.defaultIgnores = false;
 	}
+	if (fromStdin || flags.edit) {
+		let files: ReturnType<typeof getStagedFiles>;
+		opts.ruleContext = { getStagedFiles: () => (files ??= getStagedFiles(flags.cwd)) };
+	}
 	const format = await loadFormatter(loaded, flags);
 
 	// Git drops comment lines when it commits, so lint the message without them.
@@ -430,6 +434,31 @@ async function main(args: MainArgs): Promise<void> {
 	}
 	if (!report.valid) {
 		throw new CliError(output, pkg.name);
+	}
+}
+
+async function getStagedFiles(cwd: string): Promise<string[] | undefined> {
+	try {
+		const result = await x(
+			"git",
+			[
+				"diff",
+				"--cached",
+				"--name-only",
+				"--no-relative",
+				"--no-renames",
+				"--ignore-submodules=none",
+				"-z",
+				"--",
+			],
+			{
+				nodeOptions: { cwd },
+				throwOnError: true,
+			},
+		);
+		return result.stdout.split("\0").filter(Boolean);
+	} catch {
+		return undefined;
 	}
 }
 

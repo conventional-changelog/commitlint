@@ -15,10 +15,16 @@ export type RuleOutcome = Readonly<[boolean, string?]>;
  */
 export type RuleType = "async" | "sync" | "either";
 
+export interface RuleContext {
+	/** Staged paths relative to the repository root, or undefined if Git cannot read the index. */
+	getStagedFiles?: () => Promise<readonly string[] | undefined>;
+}
+
 export type BaseRule<Value = never, Type extends RuleType = "either"> = (
 	parsed: Commit,
 	when?: RuleConfigCondition,
 	value?: Value,
+	context?: RuleContext,
 ) => Type extends "either"
 	? RuleOutcome | Promise<RuleOutcome>
 	: Type extends "async"
