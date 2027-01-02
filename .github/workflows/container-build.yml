@@ -20,6 +20,22 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+      # A release build installs the new version from npm. npm can take
+      # several minutes to list a new version and then serve its tarball
+      # (about 10 minutes for v21.4.0), so wait until both work for every
+      # package.
+      - name: Wait for npm to serve the release
+        if: github.ref_type == 'tag'
+        timeout-minutes: 30
+        run: |
+          jq -r 'select(.private != true) | "\(.name) \(.version)"' @commitlint/*/package.json |
+            while read -r name version; do
+              until tarball=$(curl -sf -H 'Accept: application/vnd.npm.install-v1+json' "https://registry.npmjs.org/${name/\//%2f}" | jq -er --arg v "$version" '.versions[$v].dist.tarball') &&
+                curl -sf -o /dev/null "$tarball"; do
+                echo "Waiting for npm to serve $name@$version"
+                sleep 30
+              done
+            done
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: Set up Docker Buildx
