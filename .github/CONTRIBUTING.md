@@ -158,17 +158,19 @@ For more information refer to [vitepress documentation](https://vitepress.dev).
 Releases are published from GitHub Actions with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token or one-time password is needed.
 
 1. Run the [Release PR workflow](https://github.com/conventional-changelog/commitlint/actions/workflows/release-pr.yml) on `master`. Leave `bump` on `conventional` to pick the version from the commits since the last tag, or choose `patch`, `minor` or `major`. `prerelease` makes a `-next.N` version on the `next` dist-tag, and `graduate` turns a prerelease into the stable version.
-1. It opens a `chore(release): vX.Y.Z` pull request with the version bumps and changelogs. While it is open, every push to `master` regenerates it, so it always contains everything that was merged. Review it.
-1. Merge it with "Merge when ready". This starts the [Release workflow](https://github.com/conventional-changelog/commitlint/actions/workflows/release.yml).
+1. It opens a `chore(release): vX.Y.Z` pull request with the version bumps and changelogs. While it is open, every push to `master` regenerates it, so it always contains everything that was merged. It keeps the bump it was opened with: opened with `patch`, it stays a patch release after a `feat` is merged. To change the bump, run the workflow again with another `bump`. Review it.
+1. Merge it with "Merge when ready" while no other pull request is in the merge queue. The queue merges several pull requests at once, and one merged together with the release PR can end up in the release without a changelog entry or a version bump. This starts the [Release workflow](https://github.com/conventional-changelog/commitlint/actions/workflows/release.yml).
 1. Approve its deployment to the `release` environment: open the run and click "Review deployments". The workflow then publishes every package version that is not on npm yet, tags the commit, creates the GitHub release and, for stable versions, starts the container build.
 1. Check the GitHub release notes. They are GitHub's generated notes sorted by commit type, without the chores by bots (`scripts/release-notes.js`). Edit the release if something needs a manual touch, such as a heads-up for a major version.
 1. Post in the [commitlint Slack-channel][12]
 
 If publishing fails part way, fix the cause and run the Release workflow again from the Actions tab. It releases the commit that last changed `lerna.json`, only publishes what is still missing, and stops once the GitHub release exists. If only the container build failed, run the container build workflow on the release tag.
 
+If npm refuses the trusted publishing token (`404 … package not found` in the publish log), run the Release workflow with `check-oidc` ticked. It publishes nothing: it prints what the GitHub token tells npm and tries the token exchange for three packages.
+
 ### Publishing by hand
 
-Only needed if the workflows can't be used, for example when a new package has to be published for the first time (trusted publishing can only be set up for a package that already exists on npm).
+Only needed if the workflows can't be used. `pnpm run publish` versions, tags and pushes on its own, without a release PR. For a package that is not on npm yet, see [Publishing (new) packages for the first time](#publishing-new-packages-for-the-first-time) instead.
 
 ```sh
 npm login
@@ -201,7 +203,7 @@ npm publish [PACKAGE_NAME] --access public
 
 From within the folder first i.e. `cd @commitlint/new-packages`.
 
-Then let the Release workflow publish its next versions (npm 11.15 or newer):
+Trusted publishing can only be set up for a package that already exists on npm. Then let the Release workflow publish its next versions (npm 11.15 or newer). npm expires an entry that has no successful publish within 48 hours: it still shows in `npm trust list`, but publishing fails with `404 … package not found`. So create it right before the release that publishes a new version of the package:
 
 ```sh
 npm trust github [PACKAGE_NAME] --file release.yml --repo conventional-changelog/commitlint --env release --allow-publish
